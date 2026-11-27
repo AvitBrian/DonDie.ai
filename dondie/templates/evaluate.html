@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Evaluate{% endblock %}
+{% block content %}
+<div class="page page--wide">
+  <div class="page__head">
+    <h1>Evaluate</h1>
+    <p>Score the current model on the patients held back when it was trained, or on a labelled CSV of your own. Nothing you upload is stored.</p>
+  </div>
+
+  <div class="eval-bar">
+    <form method="post">
+      <input type="hidden" name="action" value="current">
+      <button class="button" type="submit" {% if not held_out_n %}disabled{% endif %}>Evaluate the current model</button>
+    </form>
+    <span class="muted">or</span>
+    <form method="post" enctype="multipart/form-data" class="eval-bar__upload">
+      <input type="hidden" name="action" value="upload">
+      <label for="datafile" class="visually-hidden">CSV file</label>
+      <input id="datafile" name="datafile" type="file" accept=".csv" required>
+      <button class="button button--secondary" type="submit">Evaluate a CSV</button>
+    </form>
+  </div>
+  <p class="hint">CSV columns: age, ejection_fraction, serum_creatinine, creatinine_phosphokinase, platelets, diabetes, high_blood_pressure, DEATH_EVENT (0 or 1). At least 30 rows.</p>
+
+  {% if errors %}<div class="flash" role="alert"><strong>The evaluation did not run</strong><ul>{% for m in errors.values() %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
+
+  {% if metrics %}
+  {% set cm = metrics.confusion_matrix %}
+  <section class="report" aria-labelledby="results-title">
+    <header class="report__head">
+      <h2 id="results-title">Results on {{ metrics.n }} {{ 'held-out patients' if source == 'held_out' else 'uploaded patients' }}</h2>
+      <p class="muted small">{{ model_metrics.get('model', {}).get('label', 'Current model') }}, flagging patients at or above a {{ '%.0f'|format(metrics.threshold * 100) }}% predicted risk.{% if source == 'upload' %} If the file includes patients the model was trained on, such as the original dataset, these scores will look better than the model really is.{% endif %}</p>
+    </header>
+
+    <dl class="kpis">
+      <div><dt>ROC-AUC</dt><dd>{{ '%.2f'|format(metrics.roc_auc) if metrics.roc_auc is not none else 'n/a' }}</dd><span>ranking quality, 0.5 is guessing</span></div>
+      <div><dt>Deaths caught</dt><dd>{{ '%.0f'|format(metrics.recall * 100) }}%</dd><span>{{ cm.tp }} of {{ cm.tp + cm.fn }} deaths flagged</span></div>
+      <div><dt>Predicted survivors who survived</dt><dd>{{ ('%.0f'|format(metrics.npv * 100)) ~ '%' if metrics.npv is not none else 'n/a' }}</dd><span>{{ cm.tn }} of {{ cm.tn + cm.fn }} not flagged</span></div>
+      <div><dt>Flagged who died</dt><dd>{{ '%.0f'|format(metrics.precision * 100) }}%</dd><span>{{ cm.tp }} of {{ cm.tp + cm.fp }} flagged</span></div>
+      <div><dt>Patients flagged</dt><dd>{{ '%.0f'|format(metrics.flagged * 100) }}%</dd><span>{{ cm.tp + cm.fp }} of {{ metrics.n }} patients</span></div>
+    </dl>
+
+    <div class="report__grid">
+      <figure class="panel panel--chart">
+        <h3>ROC curve</h3>
+        {{ charts.roc|safe }}
+        <figcaption>How well the model separates deaths from survivors at every cut-off. Higher and further left is better; the dashed line is guessing; the dot is the cut-off in use.</figcaption>
+      </figure>
+      <figure class="panel panel--chart">
+        <h3>Predicted risk by outcome</h3>
+        {{ charts.distribution|safe }}
+        <figcaption>A good model pushes survivors left and deaths right. Patients right of the dashed line are flagged.</figcaption>
+      </figure>
+
+      <div class="panel">
+        <h3>Choosing the cut-off</h3>
+        <table class="tradeoff">
+          <thead><tr><th scope="col">Cut-off</th><th scope="col" class="num">Deaths caught</th><th scope="col" class="num">Survivors right</th><th scope="col" class="num">Flagged who died</th><th scope="col" class="num">Flagged</th></tr></thead>
+          <tbody>
+            {% for r in trade_off %}
+            <tr{% if r.chosen %} class="is-chosen"{% endif %}>
+              <td>{{ '%.0f'|format(r.threshold * 100) }}%{% if r.chosen %} <span class="tag">in use</span>{% endif %}</td>
+              <td class="num">{{ '%.0f'|format(r.recall * 100) }}%</td>
+              <td class="num">{{ ('%.0f'|format(r.npv * 100)) ~ '%' if r.npv is not none else '—' }}</td>
+              <td class="num">{{ '%.0f'|format(r.precision * 100) }}%</td>
+              <td class="num">{{ '%.0f'|format(r.flagged * 100) }}%</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="hint">A lower cut-off catches more deaths and makes "predicted to survive" more trustworthy, but flags more patients who survive. The cut-off in use was chosen in training to catch at least {{ '%.0f'|format(model_metrics.get('threshold', {}).get('recall_target', 0.85) * 100) }}% of deaths on validation patients. "Survivors right" is the share of patients not flagged who survived.</p>
+      </div>
+      <div class="panel">
+        <h3>Confusion matrix</h3>
+        <table class="matrix">
+          <thead><tr><th></th><th scope="col">Not flagged</th><th scope="col">Flagged</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Survived</th><td>{{ cm.tn }}</td><td>{{ cm.fp }}</td></tr>
+            <tr><th scope="row">Died</th><td class="miss">{{ cm.fn }}</td><td>{{ cm.tp }}</td></tr>
+          </tbody>
+        </table>
+        <p class="hint">The bottom-left cell is the costly mistake: patients the model did not flag who died.</p>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

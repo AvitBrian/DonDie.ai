@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}How it works{% endblock %}
+{% block content %}
+{% set cv = metrics.get('cross_validation') if metrics else None %}
+{% set test = metrics.get('test') if metrics else None %}
+{% set kind = metrics.get('model', {}).get('kind') if metrics else None %}
+{% set cut = metrics.get('threshold', {}) if metrics else {} %}
+<div class="page prose">
+  <div class="page__head">
+    <h1>How DonDie works</h1>
+    <p>DonDie estimates the chance of death during follow-up for a patient with heart failure. It is a learning project and a research prototype, not a medical device.</p>
+  </div>
+
+  <h2>The data</h2>
+  <p>The model is trained on the public <a href="https://archive.ics.uci.edu/dataset/519/heart+failure+clinical+records">Heart Failure Clinical Records</a> dataset: 299 patients treated at the Faisalabad Institute of Cardiology in Pakistan in 2015, of whom 96 died during follow-up (Chicco and Jurman, 2020).</p>
+
+  <h2>What the model looks at</h2>
+  <ul>
+    {% for f in features %}<li><strong>{{ f.label }}</strong>{% if f.unit %} ({{ f.unit }}){% endif %}: {{ f.help }}</li>{% endfor %}
+  </ul>
+  <p>The length of follow-up is left out on purpose: patients who died early naturally had short follow-ups, so that column leaks the answer, and a clinician would not know it at the time of assessment. Sex, smoking and anaemia are left out too. Adding serum sodium was tested and did not improve the model, so the form stays at seven values.</p>
+
+  <h2>Which model is used</h2>
+  <p>Three kinds of model are compared on the same cross-validation folds: a small neural network, a logistic regression and a random forest. The one with the best average ROC-AUC is used{% if kind %}; at the moment that is the <strong>{{ labels.get(kind, kind)|lower }}</strong>{% endif %}.</p>
+
+  {% if cv %}
+  <table>
+    <thead><tr><th scope="col">Model</th><th scope="col" class="num">ROC-AUC</th><th scope="col" class="num">Deaths caught</th><th scope="col" class="num">Predicted survivors who survived</th><th scope="col" class="num">Patients flagged</th></tr></thead>
+    <tbody>
+      {% for key, m in cv.models.items() %}
+      <tr{% if key == kind %} class="is-chosen"{% endif %}><td>{{ labels.get(key, key) }}{% if key == kind %} <span class="tag">in use</span>{% endif %}</td>
+        <td class="num">{{ '%.2f'|format(m.roc_auc.mean) }} ± {{ '%.2f'|format(m.roc_auc.std) }}</td>
+        <td class="num">{{ '%.0f'|format(m.recall.mean * 100) }}%</td>
+        <td class="num">{{ '%.0f'|format(m.npv.mean * 100) }}%</td>
+        <td class="num">{{ '%.0f'|format(m.flagged.mean * 100) }}%</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if cv_svg %}<figure class="chart">{{ cv_svg|safe }}<figcaption>Mean across the five folds; the black line shows one standard deviation either side.</figcaption></figure>{% endif %}
+  <p>The differences are small. With 299 patients and seven values, more patients would improve DonDie more than a different model would.</p>
+  {% endif %}
+
+  <h2>The decision cut-off</h2>
+  <p>Every model outputs a probability. To turn it into "flagged" or "not flagged", DonDie needs a cut-off. Rather than a fixed 50%, the cut-off is chosen during training, on validation patients the model did not learn from, as the highest value that still catches at least {{ '%.0f'|format(cut.get('recall_target', 0.85) * 100) }}% of deaths. Missing a death is treated as the worse mistake, so the model flags more patients who end up surviving.</p>
+  {% if test %}<p>The model in use has a cut-off of {{ '%.0f'|format(test.threshold * 100) }}%. On its {{ test.n }} held-out test patients it caught {{ '%.0f'|format(test.recall * 100) }}% of deaths, {{ '%.0f'|format(test.npv * 100) }}% of the patients it did not flag survived, and it flagged {{ '%.0f'|format(test.flagged * 100) }}% of patients overall (ROC-AUC {{ '%.2f'|format(test.roc_auc) }}).</p>{% endif %}
+  <p>The <a href="{{ url_for('main.evaluate') }}">Evaluate</a> page shows how these numbers change at other cut-offs.</p>
+
+  <h2>Limits</h2>
+  <ul>
+    <li>299 patients from one hospital in one country. The model has not been validated anywhere else.</li>
+    <li>The probabilities are not calibrated, so treat them as a ranking, not an exact chance.</li>
+    <li>The Low, Moderate and High bands (under 33%, 33–67%, over 67%) are fixed labels for reading the probability; the decision cut-off is separate.</li>
+    <li>It cannot explain an individual prediction. The values flagged on the result page are compared with typical adult ranges, not with the model's reasoning.</li>
+  </ul>
+
+  <h2>For developers</h2>
+  <p>A JSON API is available at <code>POST /api/v1/predict</code>, and <code>GET /healthz</code> reports whether the model is loaded. See the README for details.</p>
+</div>
+{% endblock %}

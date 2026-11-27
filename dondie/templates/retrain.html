@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Retrain{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page__head">
+    <h1>Retrain</h1>
+    <p>Train a new model on a labelled CSV. It replaces the current model only if it scores at least as well.</p>
+  </div>
+  {% if not enabled %}
+    <p style="padding-top:16px">Retraining is turned off on this server. To turn it on, set the <code>DONDIE_ADMIN_TOKEN</code> environment variable and restart the app.</p>
+  {% else %}
+    <p class="muted" style="padding-top:16px">DonDie holds back 20% of your rows, scores both models on them, and keeps the new one only if its ROC-AUC is at least as high. The new model is the same kind as the current one and gets its own cut-off, chosen the same way. The previous model is backed up first.</p>
+
+    {% if errors %}<div class="flash" role="alert"><strong>Retraining did not start</strong><ul>{% for m in errors.values() %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
+
+    {% if outcome %}
+      <div class="outcome{% if not outcome.promoted %} outcome--kept{% endif %}" role="status">
+        <h2>{{ 'New model in use' if outcome.promoted else 'Current model kept' }}</h2>
+        <p>Trained on {{ outcome.rows }} rows and scored on {{ outcome.held_out }} held-out patients that neither model trained on.</p>
+      </div>
+      <table class="compare">
+        <thead><tr><th scope="col">Metric</th>{% if outcome.current %}<th scope="col" class="num">Current model</th>{% endif %}<th scope="col" class="num">New model</th></tr></thead>
+        <tbody>
+          {% for key, name in [('threshold', 'Cut-off'), ('roc_auc', 'ROC-AUC'), ('recall', 'Deaths caught'), ('npv', 'Predicted survivors who survived'), ('precision', 'Flagged who died'), ('flagged', 'Patients flagged')] %}
+          <tr><td>{{ name }}</td>{% if outcome.current %}<td class="num">{{ '%.2f'|format(outcome.current[key]) if outcome.current[key] is not none else '—' }}</td>{% endif %}<td class="num">{{ '%.2f'|format(outcome.new[key]) if outcome.new[key] is not none else '—' }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <figure class="chart">{{ outcome.roc|safe }}<figcaption>The model whose curve sits higher and further left separates deaths from survivors better.</figcaption></figure>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+      <div class="field">
+        <label for="token">Admin token</label>
+        <input id="token" name="token" type="password" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="datafile">Training CSV</label>
+        <input id="datafile" name="datafile" type="file" accept=".csv" required>
+        <span class="hint">Same columns as the test page, including DEATH_EVENT. Training takes up to a minute.</span>
+      </div>
+      <div class="actions"><button class="button" type="submit">Train and compare</button></div>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
