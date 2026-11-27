@@ -1,0 +1,233 @@
+{
+  "model": {
+    "kind": "forest",
+    "label": "Random forest"
+  },
+  "threshold": {
+    "value": 0.3705,
+    "recall_target": 0.85,
+    "chosen_on": "validation split"
+  },
+  "test": {
+    "n": 60,
+    "accuracy": 0.6667,
+    "precision": 0.4848,
+    "recall": 0.8421,
+    "npv": 0.8889,
+    "specificity": 0.5854,
+    "flagged": 0.55,
+    "f1": 0.6154,
+    "roc_auc": 0.7574,
+    "confusion_matrix": {
+      "tn": 24,
+      "fp": 17,
+      "fn": 3,
+      "tp": 16
+    },
+    "threshold": 0.3705
+  },
+  "trade_off": [
+    {
+      "n": 60,
+      "accuracy": 0.5167,
+      "precision": 0.3958,
+      "recall": 1.0,
+      "npv": 1.0,
+      "specificity": 0.2927,
+      "flagged": 0.8,
+      "f1": 0.5672,
+      "roc_auc": 0.7574,
+      "confusion_matrix": {
+        "tn": 12,
+        "fp": 29,
+        "fn": 0,
+        "tp": 19
+      },
+      "threshold": 0.2,
+      "chosen": false
+    },
+    {
+      "n": 60,
+      "accuracy": 0.6333,
+      "precision": 0.4615,
+      "recall": 0.9474,
+      "npv": 0.9524,
+      "specificity": 0.4878,
+      "flagged": 0.65,
+      "f1": 0.6207,
+      "roc_auc": 0.7574,
+      "confusion_matrix": {
+        "tn": 20,
+        "fp": 21,
+        "fn": 1,
+        "tp": 18
+      },
+      "threshold": 0.3,
+      "chosen": false
+    },
+    {
+      "n": 60,
+      "accuracy": 0.6667,
+      "precision": 0.4848,
+      "recall": 0.8421,
+      "npv": 0.8889,
+      "specificity": 0.5854,
+      "flagged": 0.55,
+      "f1": 0.6154,
+      "roc_auc": 0.7574,
+      "confusion_matrix": {
+        "tn": 24,
+        "fp": 17,
+        "fn": 3,
+        "tp": 16
+      },
+      "threshold": 0.3705,
+      "chosen": true
+    },
+    {
+      "n": 60,
+      "accuracy": 0.6833,
+      "precision": 0.5,
+      "recall": 0.7368,
+      "npv": 0.8438,
+      "specificity": 0.6585,
+      "flagged": 0.4667,
+      "f1": 0.5957,
+      "roc_auc": 0.7574,
+      "confusion_matrix": {
+        "tn": 27,
+        "fp": 14,
+        "fn": 5,
+        "tp": 14
+      },
+      "threshold": 0.4,
+      "chosen": false
+    },
+    {
+      "n": 60,
+      "accuracy": 0.6833,
+      "precision": 0.5,
+      "recall": 0.5263,
+      "npv": 0.775,
+      "specificity": 0.7561,
+      "flagged": 0.3333,
+      "f1": 0.5128,
+      "roc_auc": 0.7574,
+      "confusion_matrix": {
+        "tn": 31,
+        "fp": 10,
+        "fn": 9,
+        "tp": 10
+      },
+      "threshold": 0.5,
+      "chosen": false
+    }
+  ],
+  "split": {
+    "train": 179,
+    "validation": 60,
+    "test": 60
+  },
+  "features": [
+    "ejection_fraction",
+    "serum_creatinine",
+    "creatinine_phosphokinase",
+    "platelets",
+    "age",
+    "diabetes",
+    "high_blood_pressure"
+  ],
+  "seed": 42,
+  "trained_at": "2026-11-26T17:08:01+00:00",
+  "dataset": {
+    "file": "heart_failure_clinical_records_dataset.csv",
+    "rows": 299,
+    "positive_rate": 0.3211
+  },
+  "selection": "highest mean cross-validated ROC-AUC",
+  "cross_validation": {
+    "folds": 5,
+    "seed": 42,
+    "recall_target": 0.85,
+    "models": {
+      "network": {
+        "roc_auc": {
+          "mean": 0.7626,
+          "std": 0.0594
+        },
+        "recall": {
+          "mean": 0.7737,
+          "std": 0.1694
+        },
+        "npv": {
+          "mean": 0.8509,
+          "std": 0.0822
+        },
+        "precision": {
+          "mean": 0.4704,
+          "std": 0.0658
+        },
+        "accuracy": {
+          "mean": 0.6289,
+          "std": 0.1003
+        },
+        "flagged": {
+          "mean": 0.5455,
+          "std": 0.1691
+        }
+      },
+      "logistic": {
+        "roc_auc": {
+          "mean": 0.7722,
+          "std": 0.0603
+        },
+        "recall": {
+          "mean": 0.7932,
+          "std": 0.1631
+        },
+        "npv": {
+          "mean": 0.8687,
+          "std": 0.0899
+        },
+        "precision": {
+          "mean": 0.4395,
+          "std": 0.0241
+        },
+        "accuracy": {
+          "mean": 0.6018,
+          "std": 0.0446
+        },
+        "flagged": {
+          "mean": 0.5859,
+          "std": 0.1445
+        }
+      },
+      "forest": {
+        "roc_auc": {
+          "mean": 0.7927,
+          "std": 0.0692
+        },
+        "recall": {
+          "mean": 0.7832,
+          "std": 0.1487
+        },
+        "npv": {
+          "mean": 0.8712,
+          "std": 0.0713
+        },
+        "precision": {
+          "mean": 0.4968,
+          "std": 0.0391
+        },
+        "accuracy": {
+          "mean": 0.6688,
+          "std": 0.0398
+        },
+        "flagged": {
+          "mean": 0.5122,
+          "std": 0.1166
+        }
+      }
+    }
+  }
+}
