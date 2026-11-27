@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Assess a patient{% endblock %}
+
+{% macro field(f) %}
+{% set value = values.get(f.name, f.default|int|string if f.kind == 'binary' else '') %}
+<div class="field field--{{ f.name }}{% if f.name in errors %} field--error{% endif %}">
+  {% if f.kind == 'binary' %}
+    <span class="label" id="{{ f.name }}-label">{{ f.label }}</span>
+    <div class="choice" role="radiogroup" aria-labelledby="{{ f.name }}-label">
+      <input type="radio" id="{{ f.name }}" name="{{ f.name }}" value="0" {% if value in ('0', '0.0') %}checked{% endif %}>
+      <label for="{{ f.name }}">No</label>
+      <input type="radio" id="{{ f.name }}-yes" name="{{ f.name }}" value="1" {% if value in ('1', '1.0') %}checked{% endif %}>
+      <label for="{{ f.name }}-yes">Yes</label>
+    </div>
+  {% else %}
+    <label for="{{ f.name }}">{{ f.label }}</label>
+    <div class="input-unit">
+      <input id="{{ f.name }}" name="{{ f.name }}" type="number" inputmode="decimal"
+             min="{{ f.minimum }}" max="{{ f.maximum }}" step="{{ f.step }}" value="{{ value }}"
+             required{% if f.typical %} aria-describedby="{{ f.name }}-hint"{% endif %}>
+      <span class="unit">{{ f.unit }}</span>
+    </div>
+    {% if f.typical %}<span class="hint" id="{{ f.name }}-hint">Typical {{ '{:,g}'.format(f.typical[0]) }}–{{ '{:,g}'.format(f.typical[1]) }}</span>{% endif %}
+  {% endif %}
+  {% if f.name in errors %}<p class="error-text">{{ errors[f.name] }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% block main_attrs %} class="main--fill"{% endblock %}
+
+{% block content %}
+<form class="page page--assess" id="assess-form" method="post" action="{{ url_for('main.predict') }}" novalidate
+      data-api="{{ url_for('main.api_predict') }}">
+  <div class="page__head">
+    <h1>Assess a patient</h1>
+    <p>Enter seven routine values to estimate the risk of death for a patient with heart failure.</p>
+  </div>
+
+  {% if errors %}
+  <div class="flash" role="alert">
+    <strong>Check {{ errors|length }} value{{ 's' if errors|length > 1 }}</strong>
+    <ul>{% for name, message in errors.items() %}<li><a href="#{{ name }}">{{ (features|selectattr('name', 'equalto', name)|first).label }}</a>: {{ message }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <div class="assess">
+    <section class="risk-live" id="risk-live" aria-live="polite" aria-labelledby="risk-live-title">
+      <h2 id="risk-live-title">Risk analysis</h2>
+      <div class="risk-live__empty">
+        <p>The estimated risk appears here as you fill in the form.</p>
+        <p class="small muted" id="risk-live-count" hidden></p>
+      </div>
+      <div class="risk-live__result" hidden>
+        <div class="readout">
+          <span class="readout__value" id="risk-live-value"></span>
+          <span class="readout__band" id="risk-live-band"></span>
+          <span class="risk-live__flag small" id="risk-live-flag"></span>
+        </div>
+        <div class="scale" aria-hidden="true">
+          <div class="scale__bands"><span></span><span></span><span></span></div>
+          <div class="scale__marker" id="risk-live-marker"></div>
+          <div class="scale__labels"><span>Low, under 33%</span><span>Moderate, 33–67%</span><span>High, over 67%</span></div>
+        </div>
+      </div>
+    </section>
+
+    <fieldset class="assess__measures">
+      <legend>Heart and bloodwork</legend>
+      <div class="fields">
+        {% for f in features if f.group in ('Heart', 'Bloodwork') %}{{ field(f) }}{% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset class="assess__history">
+      <legend>History</legend>
+      <div class="fields fields--inline">
+        {% for f in features if f.group == 'History' %}{{ field(f) }}{% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="assess__submit">
+      <button class="button button--large" type="submit">Estimate risk</button>
+      <p class="note">Research prototype trained on 299 patients from one hospital. Not a medical device; do not use it for clinical decisions. <a href="{{ url_for('main.about') }}">Model limits</a></p>
+    </div>
+  </div>
+</form>
+<script src="{{ url_for('static', filename='js/assess.js') }}" defer></script>
+{% endblock %}

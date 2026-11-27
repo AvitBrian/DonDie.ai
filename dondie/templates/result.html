@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Estimated risk{% endblock %}
+{% block content %}
+{% set cv = model_metrics.get('cross_validation', {}).get('models', {}).get(model_metrics.get('model', {}).get('kind')) if model_metrics else None %}
+<div class="page page--narrow risk-{{ result.risk }}">
+  <div class="page__head">
+    <h1>Estimated risk</h1>
+    <p>Chance of death during follow-up for a patient with these values.</p>
+  </div>
+
+  <div class="readout">
+    <span class="readout__value">{{ '%.0f'|format(result.percent) }}%</span>
+    <span class="readout__band">{{ result.risk }} risk</span>
+  </div>
+  <div class="scale" role="img" aria-label="Risk scale: {{ result.risk }}, {{ '%.0f'|format(result.percent) }} percent">
+    <div class="scale__bands"><span></span><span></span><span></span></div>
+    <div class="scale__marker" style="left: {{ [[result.percent, 0]|max, 100]|min }}%"></div>
+    <div class="scale__labels"><span>Low, under 33%</span><span>Moderate, 33–67%</span><span>High, over 67%</span></div>
+  </div>
+  <p class="decision">{% if result.flagged %}<strong>Flagged:</strong> at or above DonDie's {{ '%.0f'|format(result.threshold * 100) }}% cut-off, the level it uses to flag patients likely to die.{% else %}<strong>Not flagged:</strong> below DonDie's {{ '%.0f'|format(result.threshold * 100) }}% cut-off. {% set t = model_metrics.get('test', {}) %}{% if t.get('npv') %}In testing, {{ '%.0f'|format(t.npv * 100) }}% of patients below the cut-off survived.{% endif %}{% endif %}</p>
+  <p class="muted small">Treat this as a rough guide{% if cv %}: in cross-validation the model ranked a patient who died above one who survived {{ '%.0f'|format(cv.roc_auc.mean * 100) }}% of the time{% endif %}. Not for clinical decisions.</p>
+
+  <h2>Values entered</h2>
+  <table>
+    <thead><tr><th scope="col">Measure</th><th scope="col" class="num">Value</th><th scope="col">Typical range</th></tr></thead>
+    <tbody>
+      {% for f in features %}
+      {% set v = patient[f.name] %}
+      <tr>
+        <td>{{ f.label }}</td>
+        <td class="num">{% if f.kind == 'binary' %}{{ 'Yes' if v == 1 else 'No' }}{% else %}{{ '{:,g}'.format(v) }} {{ f.unit }}{% endif %}</td>
+        <td>{% if f.typical %}{{ '{:,g}'.format(f.typical[0]) }}–{{ '{:,g}'.format(f.typical[1]) }} {{ f.unit }}{% set flag = f.flag(v) %}{% if flag %}<span class="flag flag--{{ flag }}">{{ 'Above' if flag == 'high' else 'Below' }}</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="actions">
+    <a class="button" href="{{ url_for('main.index') }}">Assess another patient</a>
+    <a class="button button--secondary" href="{{ url_for('main.about') }}">How the model works</a>
+  </div>
+</div>
+{% endblock %}
