@@ -5,7 +5,7 @@
 ### Breaking changes
 - The model no longer uses the follow-up period (`time`), which leaked the outcome. It now takes seven inputs; predictions and metrics differ from v1.
 - The app is now a package started with `flask --app wsgi run` or `gunicorn wsgi:app`, instead of `python app.py`.
-- Model files moved to `artifacts/` (`model.keras`, `model.weights.h5`, `preprocessor.joblib`).
+- Model files moved to `artifacts/` (`model.joblib`, `preprocessor.joblib`, `metrics.json`).
 
 ### Added
 - Model selection: a neural network, logistic regression and random forest are cross-validated on the same folds and the best by ROC-AUC is used (currently the random forest). `scripts/train.py --model` forces one.
