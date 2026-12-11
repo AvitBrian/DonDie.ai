@@ -1,5 +1,4 @@
-"""Loads the trained model and preprocessor, serves predictions, and swaps in a
-retrained model safely while the app is running."""
+"""Loads the model and preprocessor, serves predictions and swaps in a retrained model at runtime."""
 
 from __future__ import annotations
 
@@ -53,7 +52,6 @@ class Prediction:
 
     @property
     def flagged(self) -> bool:
-        """True when the risk is at or above the model's decision cut-off."""
         return self.probability >= self.threshold
 
     def as_dict(self) -> dict:
@@ -103,8 +101,7 @@ class ModelService:
                 self.model = self.preprocessor = None
 
     def _load_network(self):
-        """Load the Keras file; if this Keras version cannot read it (files saved by a newer
-        Keras can carry settings older versions reject), rebuild the network and load the weights."""
+        """Files saved by a newer Keras can carry settings older versions reject; then load the weights."""
         import keras
 
         try:
@@ -137,7 +134,6 @@ class ModelService:
         return Prediction(probability, risk_band(probability), self.threshold)
 
     def held_out(self) -> pd.DataFrame | None:
-        """The current model's held-out test patients, if they were saved with it."""
         path = self.artifacts_dir / TEST_FILE
         return pd.read_csv(path) if path.exists() else None
 

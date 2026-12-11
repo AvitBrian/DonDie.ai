@@ -1,12 +1,4 @@
-"""Small server-rendered SVG charts for model performance.
-
-No JavaScript and no charting library: each function returns an SVG string that
-works in the web pages (inlined) and in the README (saved as a file). Hovering a
-mark shows a native tooltip with its exact value.
-
-Colours follow a validated two-slot categorical palette (blue, orange); text
-always uses the text inks, and every chart with two series has a legend.
-"""
+"""SVG strings for the web pages (inlined) and the README; no JavaScript or charting library."""
 
 from __future__ import annotations
 
@@ -16,7 +8,7 @@ from html import escape
 import numpy as np
 from sklearn.metrics import roc_auc_score, roc_curve
 
-SERIES = ("#257de0", "#f47230", "#00b894")  # slots 1-3: blue, orange, aqua (validated together)
+SERIES = ("#257de0", "#f47230", "#00b894")
 TEXT = "#1f2328"
 MUTED = "#59636e"
 GRID = "#d1d9e0"
@@ -52,7 +44,6 @@ def _legend(items: list[tuple[str, str]], x: float, y: float) -> str:
 
 
 def roc_chart(series: list[Series], title: str = "ROC curve") -> str:
-    """ROC curve for one or two models, with the chance diagonal."""
     w, h, left, right, top, bottom = 440, 380, 52, 16, 40, 48
     pw, ph = w - left - right, h - top - bottom
     sx = lambda v: left + v * pw  # noqa: E731

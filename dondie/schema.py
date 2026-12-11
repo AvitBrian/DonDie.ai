@@ -1,6 +1,4 @@
-"""Input schema for DonDie: the clinical features the model uses, their units,
-accepted ranges, and validation helpers shared by the web form, the JSON API,
-and the evaluate/retrain uploads."""
+"""The clinical features the model uses, their units and ranges, and input validation."""
 
 from __future__ import annotations
 
@@ -60,7 +58,7 @@ _BY_NAME = {f.name: f for f in FEATURES}
 
 
 class ValidationError(ValueError):
-    """Raised when input does not match the schema. `errors` maps field -> message."""
+    """`errors` maps field -> message."""
 
     def __init__(self, errors: dict[str, str]):
         self.errors = errors
@@ -97,10 +95,7 @@ def parse_patient(data: Mapping[str, object]) -> dict[str, float]:
 
 
 def validate_dataset(df: pd.DataFrame, require_target: bool = True) -> pd.DataFrame:
-    """Check an uploaded CSV has the needed columns and clean numeric values.
-
-    Returns a frame with only the model features (and the target, if required).
-    """
+    """Return only the model features (and target) of an uploaded CSV, as numbers."""
     needed = list(FEATURE_NAMES) + ([TARGET] if require_target else [])
     missing = [c for c in needed if c not in df.columns]
     if missing:

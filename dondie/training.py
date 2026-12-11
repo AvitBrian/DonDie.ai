@@ -1,16 +1,6 @@
-"""Training, decision-threshold selection and evaluation, shared by
-`scripts/train.py` and the retrain page so both produce the same kind of model
-and the same metrics.
+"""Training, threshold selection and evaluation, shared by scripts/train.py and the retrain page.
 
-Three model kinds are supported:
-
-- ``network``  the original Keras network (64 -> 32 -> 1, dropout, L2, SMOTE)
-- ``logistic`` logistic regression with balanced class weights
-- ``forest``   random forest with balanced class weights
-
-The decision threshold is not fixed at 50%. It is chosen on the validation
-split as the highest cut-off that still catches the target share of deaths
-(recall), so the test split stays untouched for reporting.
+The cut-off is chosen on the validation split, not fixed at 50%, so the test split stays untouched.
 """
 
 from __future__ import annotations
@@ -56,8 +46,7 @@ class TrainResult:
 
 
 class ProbaModel:
-    """Gives scikit-learn classifiers the same `predict(X, verbose=0)` shape as Keras,
-    returning the probability of death as a column."""
+    """Gives scikit-learn classifiers Keras's `predict(X, verbose=0)`, returning P(death) as a column."""
 
     def __init__(self, estimator):
         self.estimator = estimator
@@ -67,7 +56,6 @@ class ProbaModel:
 
 
 def build_preprocessor(features: list[str] | tuple[str, ...] = FEATURE_NAMES) -> ColumnTransformer:
-    """Mean-impute then standardise every numeric feature."""
     return ColumnTransformer(
         [("num", Pipeline([("imputer", SimpleImputer(strategy="mean")),
                            ("scaler", StandardScaler())]), list(features))]
@@ -75,7 +63,7 @@ def build_preprocessor(features: list[str] | tuple[str, ...] = FEATURE_NAMES) ->
 
 
 def build_model(n_features: int, seed: int = 42):
-    """Small fully connected network with L2 and dropout (the original DonDie design)."""
+    """The original DonDie network."""
     import keras
     from keras import layers, regularizers
 
@@ -122,10 +110,7 @@ def _proba(model, X) -> np.ndarray:
 
 
 def choose_threshold(y_true, probabilities, recall_target: float = DEFAULT_RECALL_TARGET) -> float:
-    """Highest cut-off that still flags at least `recall_target` of the deaths.
-
-    A higher cut-off means fewer false alarms, so we take the highest one that
-    meets the target."""
+    """Highest cut-off (fewest false alarms) that still flags at least `recall_target` of the deaths."""
     y_true = np.asarray(y_true).astype(int)
     probabilities = np.asarray(probabilities).ravel()
     deaths = probabilities[y_true == 1]
@@ -138,7 +123,6 @@ def choose_threshold(y_true, probabilities, recall_target: float = DEFAULT_RECAL
 
 
 def classification_metrics(y_true, probabilities, threshold: float = DEFAULT_THRESHOLD) -> dict:
-    """Binary-classification metrics at a given decision threshold."""
     y_true = np.asarray(y_true).astype(int)
     probabilities = np.asarray(probabilities).ravel()
     y_pred = (probabilities >= threshold).astype(int)
@@ -182,8 +166,7 @@ def split(df: pd.DataFrame, seed: int = 42):
 
 def train(df: pd.DataFrame, kind: str = "forest", seed: int = 42,
           recall_target: float = DEFAULT_RECALL_TARGET) -> TrainResult:
-    """Fit on the training split, choose the threshold on the validation split, and
-    report metrics on the untouched test split."""
+    """Fit on train, choose the threshold on validation, report on the untouched test split."""
     X_train, X_val, X_test, y_train, y_val, y_test = split(df, seed)
     preprocessor = build_preprocessor()
     Xt = preprocessor.fit_transform(X_train)
@@ -209,9 +192,7 @@ def train(df: pd.DataFrame, kind: str = "forest", seed: int = 42,
 
 def cross_validate(df: pd.DataFrame, kinds: tuple[str, ...] = MODEL_KINDS, folds: int = 5, seed: int = 42,
                    recall_target: float = DEFAULT_RECALL_TARGET) -> dict:
-    """Stratified k-fold estimate for each model kind. Inside every fold the
-    threshold is chosen on a validation slice of the training rows, exactly as in
-    `train`, so the scores are honest."""
+    """Each fold chooses its threshold on a validation slice of its training rows, as `train` does."""
     X, y = df[list(FEATURE_NAMES)], df[TARGET].astype(int)
     runs: dict[str, list[dict]] = {k: [] for k in kinds}
     for i, (tr, te) in enumerate(StratifiedKFold(folds, shuffle=True, random_state=seed).split(X, y)):
