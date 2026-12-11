@@ -30,6 +30,9 @@ METRICS_FILE = "metrics.json"
 TEST_FILE = "test_set.csv"  # held-out patients the current model never trained on
 MODEL_FILES = (KERAS_FILE, WEIGHTS_FILE, SKLEARN_FILE)
 ALL_FILES = (*MODEL_FILES, PREPROCESSOR_FILE, METRICS_FILE, TEST_FILE)
+# New files are written under this prefix, then renamed into place. A prefix rather than a suffix keeps the
+# endings Keras insists on (.keras, .weights.h5).
+STAGING_PREFIX = ".incoming-"
 
 log = logging.getLogger(__name__)
 
@@ -160,18 +163,47 @@ class ModelService:
 
     def save_and_swap(self, model, preprocessor, metrics: dict,
                       test_frame: pd.DataFrame | None = None) -> Path | None:
-        """Back up the current artifacts, write the new ones, and switch to them."""
+        """Back up the current artifacts, write the new ones, and switch to them.
+
+        The new files are written in full under temporary names before any current file is touched,
+        so a failed write leaves the current model in place.
+        """
         with self._lock:
             self.artifacts_dir.mkdir(parents=True, exist_ok=True)
-            backup = self._back_up()
-            self._write(model, preprocessor, metrics, test_frame)
+            try:
+                written = self._stage(model, preprocessor, metrics, test_frame)
+                backup = self._back_up()
+                self._swap_in(written)
+            finally:
+                self._remove_staged()
             self.model = model
             self.preprocessor = preprocessor
             self.metrics = metrics
             return backup
 
+    def _staged_path(self, name: str) -> Path:
+        return self.artifacts_dir / f"{STAGING_PREFIX}{name}"
+
+    def _stage(self, model, preprocessor, metrics: dict, test_frame: pd.DataFrame | None) -> list[str]:
+        """Write the new artifacts under temporary names and return the names of the files written."""
+        written = []
+        if _model_kind(metrics) == "network":
+            model.save(self._staged_path(KERAS_FILE))
+            model.save_weights(self._staged_path(WEIGHTS_FILE))
+            written += [KERAS_FILE, WEIGHTS_FILE]
+        else:
+            joblib.dump(model, self._staged_path(SKLEARN_FILE))
+            written.append(SKLEARN_FILE)
+        joblib.dump(preprocessor, self._staged_path(PREPROCESSOR_FILE))
+        self._staged_path(METRICS_FILE).write_text(json.dumps(metrics, indent=2))
+        written += [PREPROCESSOR_FILE, METRICS_FILE]
+        if test_frame is not None:
+            test_frame.to_csv(self._staged_path(TEST_FILE), index=False)
+            written.append(TEST_FILE)
+        return written
+
     def _back_up(self) -> Path | None:
-        """Copy the current artifacts to history/<UTC time>/ and remove the old model files."""
+        """Copy the current artifacts to history/<UTC time>/."""
         existing = [name for name in ALL_FILES if (self.artifacts_dir / name).exists()]
         if not existing:
             return None
@@ -180,18 +212,18 @@ class ModelService:
         backup.mkdir(parents=True, exist_ok=True)
         for name in existing:
             shutil.copy2(self.artifacts_dir / name, backup / name)
-            # A new model of another kind would otherwise leave the old kind's file next to it.
-            if name in MODEL_FILES:
-                (self.artifacts_dir / name).unlink()
         return backup
 
-    def _write(self, model, preprocessor, metrics: dict, test_frame: pd.DataFrame | None) -> None:
-        if _model_kind(metrics) == "network":
-            model.save(self.artifacts_dir / KERAS_FILE)
-            model.save_weights(self.artifacts_dir / WEIGHTS_FILE)
-        else:
-            joblib.dump(model, self.artifacts_dir / SKLEARN_FILE)
-        joblib.dump(preprocessor, self.artifacts_dir / PREPROCESSOR_FILE)
-        (self.artifacts_dir / METRICS_FILE).write_text(json.dumps(metrics, indent=2))
-        if test_frame is not None:
-            test_frame.to_csv(self.artifacts_dir / TEST_FILE, index=False)
+    def _swap_in(self, written: list[str]) -> None:
+        """Rename the staged files over the current ones and remove model files the new kind does not use."""
+        for name in written:
+            os.replace(self._staged_path(name), self.artifacts_dir / name)
+        # A new model of another kind would otherwise leave the old kind's file next to it (it is in the backup).
+        for name in MODEL_FILES:
+            if name not in written:
+                (self.artifacts_dir / name).unlink(missing_ok=True)
+
+    def _remove_staged(self) -> None:
+        """Delete temporary files left by a failed write; after a successful swap there are none."""
+        for name in ALL_FILES:
+            self._staged_path(name).unlink(missing_ok=True)

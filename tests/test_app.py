@@ -112,3 +112,56 @@ def test_retrain_with_token_compares_and_swaps(tmp_path):
     response = app.test_client().post("/retrain", data=data, content_type="multipart/form-data")
     assert response.status_code == 200
     assert b"New model in use" in response.data or b"Current model kept" in response.data
+
+
+def _copy_artifacts(folder):
+    import shutil
+
+    for f in (ROOT / "artifacts").iterdir():
+        if f.is_file():
+            shutil.copy2(f, folder / f.name)
+
+
+def test_api_predict_without_model_returns_503(tmp_path):
+    app = create_app(Config(ARTIFACTS_DIR=tmp_path, ADMIN_TOKEN=None))
+    response = app.test_client().post("/api/v1/predict", json=VALID_PATIENT)
+    assert response.status_code == 503
+    assert response.get_json() == {"error": "The model is not loaded."}
+
+
+def test_retrain_compares_on_patients_neither_model_trained_on(tmp_path):
+    import pandas as pd
+
+    _copy_artifacts(tmp_path)
+    current_held_out = pd.read_csv(tmp_path / "test_set.csv")
+    app = create_app(Config(ARTIFACTS_DIR=tmp_path, ADMIN_TOKEN="t"))
+    data = {"token": "t", "datafile": (io.BytesIO(DATA.read_bytes()), "patients.csv")}
+    response = app.test_client().post("/retrain", data=data, content_type="multipart/form-data")
+    assert response.status_code == 200
+    # The current model's 60 held-out patients are left out of the new model's 299 - 60 training rows
+    # and are the patients both models are scored on.
+    rows = len(pd.read_csv(DATA)) - len(current_held_out)
+    assert f"Trained on {rows} rows and scored on {len(current_held_out)} held-out".encode() in response.data
+
+
+def test_failed_save_keeps_current_model(tmp_path):
+    import pytest
+
+    from dondie.model import STAGING_PREFIX, ModelService
+
+    _copy_artifacts(tmp_path)
+    before = {f.name: f.read_bytes() for f in tmp_path.iterdir()}
+    service = ModelService(tmp_path)
+    current_model = service.model
+
+    class ModelThatFailsToSave:
+        def __reduce__(self):
+            raise OSError("disk full")
+
+    with pytest.raises(OSError, match="disk full"):
+        service.save_and_swap(ModelThatFailsToSave(), service.preprocessor, {"model": {"kind": "forest"}})
+
+    assert {f.name: f.read_bytes() for f in tmp_path.iterdir()} == before
+    assert not list(tmp_path.glob(f"{STAGING_PREFIX}*"))
+    assert service.model is current_model
+    assert ModelService(tmp_path).ready
