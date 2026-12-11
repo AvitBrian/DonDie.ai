@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from dondie.training import choose_threshold, classification_metrics, train
+from dondie.training import choose_threshold, classification_metrics, train, without_patients
 from tests.conftest import DATA
 
 
@@ -24,3 +24,11 @@ def test_logistic_training_records_threshold_and_test_metrics():
     assert 0 < result.metrics["threshold"]["value"] < 1
     assert result.metrics["test"]["npv"] is not None
     assert len(result.test_frame) == 60
+
+
+def test_without_patients_drops_matching_rows():
+    df = pd.read_csv(DATA)
+    patients = df.sample(20, random_state=0)
+    rest = without_patients(df, patients)
+    assert len(rest) == len(df) - 20
+    assert rest.index.intersection(patients.index).empty

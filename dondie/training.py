@@ -205,6 +205,14 @@ def split(df: pd.DataFrame, seed: int = 42):
     return X_train, X_val, X_test, y_train, y_val, y_test
 
 
+def without_patients(df: pd.DataFrame, patients: pd.DataFrame) -> pd.DataFrame:
+    """Rows of `df` that are not among `patients`, matched on every feature and the outcome."""
+    columns = [*FEATURE_NAMES, TARGET]
+    rows = pd.MultiIndex.from_frame(df[columns].astype(float))
+    excluded = pd.MultiIndex.from_frame(patients[columns].astype(float))
+    return df[~rows.isin(excluded)]
+
+
 def train(df: pd.DataFrame, kind: str = "forest", seed: int = 42,
           recall_target: float = DEFAULT_RECALL_TARGET) -> TrainResult:
     """Fit on train, choose the threshold on validation, report on the untouched test split."""

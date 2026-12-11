@@ -12,7 +12,15 @@ from werkzeug.exceptions import HTTPException, RequestEntityTooLarge
 from .charts import Series, cv_chart, distribution_chart, roc_chart
 from .model import ModelService
 from .schema import FEATURE_NAMES, FEATURES, TARGET, ValidationError, parse_patient, validate_dataset
-from .training import DEFAULT_RECALL_TARGET, MODEL_LABELS, TrainResult, classification_metrics, trade_off, train
+from .training import (
+    DEFAULT_RECALL_TARGET,
+    MODEL_LABELS,
+    TrainResult,
+    classification_metrics,
+    trade_off,
+    train,
+    without_patients,
+)
 
 bp = Blueprint("main", __name__)
 log = logging.getLogger(__name__)
@@ -111,20 +119,31 @@ def retrain():
     if not _token_ok(request.form.get("token")):
         return render_template("retrain.html", enabled=True, outcome=None,
                                errors={"token": "Admin token is incorrect."}), 403
+
+    # Both models are scored on patients neither trained on. The current model never saw its own held-out
+    # patients, so those are removed from the upload before the new model is trained and used for the
+    # comparison. An upload that repeats the current model's training data would otherwise favour it.
+    current_held_out = service().held_out() if service().ready else None
     try:
         df = validate_dataset(_read_csv_upload())
+        if current_held_out is not None:
+            df = validate_dataset(without_patients(df, current_held_out))
     except ValidationError as err:
         return render_template("retrain.html", enabled=True, outcome=None, errors=err.errors), 422
 
     # The new model keeps the current model's kind and recall target.
     recall_target = service().metrics.get("threshold", {}).get("recall_target", DEFAULT_RECALL_TARGET)
     candidate = train(df, kind=service().kind, recall_target=recall_target)
-    held = candidate.test_frame
-    new, current, series = _compare_on_held_out(candidate)
+    if current_held_out is not None:
+        comparison = current_held_out
+    else:
+        # No current model, or one saved without its held-out patients: use the new model's own.
+        comparison = candidate.test_frame
+    new, current, series = _compare_models(candidate, comparison)
     promoted = _should_promote(new, current)
     if promoted:
         candidate.metrics["dataset"] = {"rows": int(len(df)), "source": "upload via /retrain"}
-        service().save_and_swap(candidate.model, candidate.preprocessor, candidate.metrics, held)
+        service().save_and_swap(candidate.model, candidate.preprocessor, candidate.metrics, candidate.test_frame)
     current_auc = current["roc_auc"] if current else None
     log.info("retrain promoted=%s new_auc=%s current_auc=%s", promoted, new["roc_auc"], current_auc)
     outcome = {
@@ -132,26 +151,25 @@ def retrain():
         "new": new,
         "current": current,
         "rows": len(df),
-        "held_out": len(held),
+        "held_out": len(comparison),
         "roc": roc_chart(series, title="Current and new model on the same held-out patients"),
     }
     return render_template("retrain.html", enabled=True, outcome=outcome, errors={})
 
 
-def _compare_on_held_out(candidate: TrainResult) -> tuple[dict, dict | None, list[Series]]:
-    """Test metrics of the new model and, if one is loaded, the current model, plus their ROC series.
+def _compare_models(candidate: TrainResult, patients: pd.DataFrame) -> tuple[dict, dict | None, list[Series]]:
+    """Metrics of the new model and, if one is loaded, the current model on the same patients, plus ROC series.
 
-    Both are scored on the rows the new model held out, so the comparison is on the same patients.
+    Each model is scored at its own cut-off.
     """
-    held = candidate.test_frame
-    y = held[TARGET].astype(int).values
-    new = candidate.metrics["test"]
-    held_features = candidate.preprocessor.transform(held[list(FEATURE_NAMES)])
-    new_proba = candidate.model.predict(held_features, verbose=0).ravel()
+    y = patients[TARGET].astype(int).values
+    new_features = candidate.preprocessor.transform(patients[list(FEATURE_NAMES)])
+    new_proba = candidate.model.predict(new_features, verbose=0).ravel()
+    new = classification_metrics(y, new_proba, candidate.metrics["threshold"]["value"])
     current = None
     series = []
     if service().ready:
-        current_proba = service().predict_proba(held)
+        current_proba = service().predict_proba(patients)
         current = classification_metrics(y, current_proba, service().threshold)
         series.append(Series("Current model", y, current_proba, service().threshold))
     series.append(Series("New model", y, new_proba, new["threshold"]))
@@ -175,6 +193,8 @@ def about():
 
 @bp.post("/api/v1/predict")
 def api_predict():
+    if not service().ready:
+        return jsonify(error="The model is not loaded."), 503
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify(error="Send a JSON object with the patient's values."), 400

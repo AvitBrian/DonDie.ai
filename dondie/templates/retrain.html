@@ -9,7 +9,7 @@
   {% if not enabled %}
     <p style="padding-top:16px">Retraining is turned off on this server. To turn it on, set the <code>DONDIE_ADMIN_TOKEN</code> environment variable and restart the app.</p>
   {% else %}
-    <p class="muted" style="padding-top:16px">DonDie holds back 20% of your rows, scores both models on them, and keeps the new one only if its ROC-AUC is at least as high. The new model is the same kind as the current one and gets its own cut-off, chosen the same way. The previous model is backed up first.</p>
+    <p class="muted" style="padding-top:16px">DonDie scores both models on the patients the current model was tested on, which the new model does not train on, and keeps the new one only if its ROC-AUC is at least as high. The new model is the same kind as the current one and gets its own cut-off, chosen the same way. The previous model is backed up first.</p>
 
     {% if errors %}<div class="flash" role="alert"><strong>Retraining did not start</strong><ul>{% for m in errors.values() %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
 
