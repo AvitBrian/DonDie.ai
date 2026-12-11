@@ -8,11 +8,11 @@ from html import escape
 import numpy as np
 from sklearn.metrics import roc_auc_score, roc_curve
 
-SERIES = ("#257de0", "#f47230", "#00b894")
-TEXT = "#1f2328"
-MUTED = "#59636e"
-GRID = "#d1d9e0"
-SURFACE = "#ffffff"
+SERIES = ("#6aa6f0", "#f4924c", "#3fd0b0")
+TEXT = "#eef1e9"
+MUTED = "#a3b2a9"
+GRID = "#3d514a"
+SURFACE = "#1f2d28"
 FONT = "Mona Sans, -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif"
 
 
