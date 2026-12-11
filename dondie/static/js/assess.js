@@ -19,6 +19,7 @@
     if (names.indexOf(input.name) === -1) names.push(input.name);
   });
 
+  var UNAVAILABLE = "The estimate is not available right now.";
   var timer = null;
   var latest = 0;
 
@@ -43,7 +44,12 @@
     result.hidden = true;
     empty.hidden = false;
     panel.className = "risk-live";
-    if (message) { count.textContent = message; count.hidden = false; } else { count.hidden = true; }
+    if (message) {
+      count.textContent = message;
+      count.hidden = false;
+    } else {
+      count.hidden = true;
+    }
   }
 
   function showResult(r) {
@@ -60,6 +66,20 @@
     result.hidden = false;
   }
 
+  function errorMessage(body) {
+    var fields = body && body.fields ? Object.keys(body.fields).length : 0;
+    if (!fields) return UNAVAILABLE;
+    var noun = fields > 1 ? "values" : "value";
+    return "Check " + fields + " " + noun + " that are out of range.";
+  }
+
+  // Keep the HTTP status next to the parsed body: a 422 still carries the field errors.
+  function readReply(response) {
+    return response.json().then(function (body) {
+      return { ok: response.ok, body: body };
+    });
+  }
+
   function update() {
     var state = collect();
     if (state.filled < names.length) {
@@ -72,14 +92,18 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(state.data)
     })
-      .then(function (response) { return response.json().then(function (body) { return { ok: response.ok, body: body }; }); })
+      .then(readReply)
       .then(function (reply) {
         if (request !== latest) return; // a newer request is on its way
-        if (reply.ok) { showResult(reply.body); return; }
-        var fields = reply.body && reply.body.fields ? Object.keys(reply.body.fields).length : 0;
-        showEmpty(fields ? "Check " + fields + " value" + (fields > 1 ? "s" : "") + " that are out of range." : "The estimate is not available right now.");
+        if (reply.ok) {
+          showResult(reply.body);
+        } else {
+          showEmpty(errorMessage(reply.body));
+        }
       })
-      .catch(function () { if (request === latest) showEmpty("The estimate is not available right now."); });
+      .catch(function () {
+        if (request === latest) showEmpty(UNAVAILABLE);
+      });
   }
 
   function schedule() {

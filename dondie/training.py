@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
+# Set before Keras is first imported, as in model.py: quieter TensorFlow start-up, CPU only.
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 os.environ.setdefault("CUDA_VISIBLE_DEVICES", "-1")
 
@@ -35,6 +36,7 @@ MODEL_LABELS = {"network": "Neural network", "logistic": "Logistic regression", 
 DEFAULT_RECALL_TARGET = 0.85
 DEFAULT_THRESHOLD = 0.5
 TRADE_OFF_CUTOFFS = (0.2, 0.3, 0.4, 0.5)
+CV_METRICS = ("roc_auc", "recall", "npv", "precision", "accuracy", "flagged")
 
 
 @dataclass
@@ -56,10 +58,12 @@ class ProbaModel:
 
 
 def build_preprocessor(features: list[str] | tuple[str, ...] = FEATURE_NAMES) -> ColumnTransformer:
-    return ColumnTransformer(
-        [("num", Pipeline([("imputer", SimpleImputer(strategy="mean")),
-                           ("scaler", StandardScaler())]), list(features))]
-    )
+    """Fill missing values with the column mean, then standardise every feature."""
+    numeric = Pipeline([
+        ("imputer", SimpleImputer(strategy="mean")),
+        ("scaler", StandardScaler()),
+    ])
+    return ColumnTransformer([("num", numeric, list(features))])
 
 
 def build_model(n_features: int, seed: int = 42):
@@ -84,28 +88,47 @@ def build_model(n_features: int, seed: int = 42):
 def _fit(kind: str, X_train, y_train, X_val, y_val, seed: int):
     """Fit one model of the given kind on already-preprocessed arrays."""
     if kind == "network":
-        import keras
-
-        Xs, ys = SMOTE(random_state=seed).fit_resample(X_train, y_train)
-        model = build_model(Xs.shape[1], seed)
-        model.fit(Xs, ys, validation_data=(X_val, y_val), epochs=2000, batch_size=32, verbose=0,
-                  callbacks=[keras.callbacks.EarlyStopping(monitor="val_loss", patience=50,
-                                                           restore_best_weights=True)])
-        return model
+        return _fit_network(X_train, y_train, X_val, y_val, seed)
     if kind == "logistic":
-        from sklearn.linear_model import LogisticRegression
-
-        return ProbaModel(LogisticRegression(class_weight="balanced", max_iter=1000).fit(X_train, y_train))
+        return _fit_logistic(X_train, y_train)
     if kind == "forest":
-        from sklearn.ensemble import RandomForestClassifier
-
-        forest = RandomForestClassifier(n_estimators=400, min_samples_leaf=5, class_weight="balanced",
-                                        random_state=seed, n_jobs=-1)
-        return ProbaModel(forest.fit(X_train, y_train))
+        return _fit_forest(X_train, y_train, seed)
     raise ValueError(f"Unknown model kind {kind!r}; choose one of {', '.join(MODEL_KINDS)}.")
 
 
+def _fit_network(X_train, y_train, X_val, y_val, seed: int):
+    """Oversample deaths with SMOTE, then train until the validation loss stops improving."""
+    import keras
+
+    X_resampled, y_resampled = SMOTE(random_state=seed).fit_resample(X_train, y_train)
+    model = build_model(X_resampled.shape[1], seed)
+    early_stopping = keras.callbacks.EarlyStopping(monitor="val_loss", patience=50, restore_best_weights=True)
+    model.fit(
+        X_resampled, y_resampled,
+        validation_data=(X_val, y_val),
+        epochs=2000, batch_size=32, verbose=0,
+        callbacks=[early_stopping],
+    )
+    return model
+
+
+def _fit_logistic(X_train, y_train) -> ProbaModel:
+    from sklearn.linear_model import LogisticRegression
+
+    logistic = LogisticRegression(class_weight="balanced", max_iter=1000)
+    return ProbaModel(logistic.fit(X_train, y_train))
+
+
+def _fit_forest(X_train, y_train, seed: int) -> ProbaModel:
+    from sklearn.ensemble import RandomForestClassifier
+
+    forest = RandomForestClassifier(
+        n_estimators=400, min_samples_leaf=5, class_weight="balanced", random_state=seed, n_jobs=-1)
+    return ProbaModel(forest.fit(X_train, y_train))
+
+
 def _proba(model, X) -> np.ndarray:
+    """P(death) as a flat array, for both Keras models and `ProbaModel`."""
     return np.asarray(model.predict(X, verbose=0)).ravel()
 
 
@@ -122,23 +145,39 @@ def choose_threshold(y_true, probabilities, recall_target: float = DEFAULT_RECAL
     return float(probabilities.min())
 
 
+def _rounded(value) -> float:
+    return round(float(value), 4)
+
+
+def _share(part, whole) -> float | None:
+    """part / whole, rounded; None when there is nothing to divide by."""
+    if not whole:
+        return None
+    return _rounded(part / whole)
+
+
 def classification_metrics(y_true, probabilities, threshold: float = DEFAULT_THRESHOLD) -> dict:
+    """Metrics for flagging every patient whose probability is at or above `threshold`."""
     y_true = np.asarray(y_true).astype(int)
     probabilities = np.asarray(probabilities).ravel()
     y_pred = (probabilities >= threshold).astype(int)
     tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
+    # ROC-AUC is undefined when only one outcome is present.
+    roc_auc = None
+    if len(set(y_true)) > 1:
+        roc_auc = _rounded(roc_auc_score(y_true, probabilities))
     return {
         "n": int(len(y_true)),
-        "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
-        "precision": round(float(precision_score(y_true, y_pred, zero_division=0)), 4),
-        "recall": round(float(recall_score(y_true, y_pred, zero_division=0)), 4),
-        "npv": round(float(tn / (tn + fn)), 4) if (tn + fn) else None,
-        "specificity": round(float(tn / (tn + fp)), 4) if (tn + fp) else None,
-        "flagged": round(float(y_pred.mean()), 4),
-        "f1": round(float(f1_score(y_true, y_pred, zero_division=0)), 4),
-        "roc_auc": round(float(roc_auc_score(y_true, probabilities)), 4) if len(set(y_true)) > 1 else None,
+        "accuracy": _rounded(accuracy_score(y_true, y_pred)),
+        "precision": _rounded(precision_score(y_true, y_pred, zero_division=0)),
+        "recall": _rounded(recall_score(y_true, y_pred, zero_division=0)),
+        "npv": _share(tn, tn + fn),
+        "specificity": _share(tn, tn + fp),
+        "flagged": _rounded(y_pred.mean()),
+        "f1": _rounded(f1_score(y_true, y_pred, zero_division=0)),
+        "roc_auc": roc_auc,
         "confusion_matrix": {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)},
-        "threshold": round(float(threshold), 4),
+        "threshold": _rounded(threshold),
     }
 
 
@@ -149,18 +188,20 @@ def trade_off(y_true, probabilities, chosen: float | None = None) -> list[dict]:
         cuts.add(round(float(chosen), 4))
     rows = []
     for cut in sorted(cuts):
-        m = classification_metrics(y_true, probabilities, cut)
-        m["chosen"] = chosen is not None and abs(cut - chosen) < 1e-9
-        rows.append(m)
+        row = classification_metrics(y_true, probabilities, cut)
+        row["chosen"] = chosen is not None and abs(cut - chosen) < 1e-9
+        rows.append(row)
     return rows
 
 
 def split(df: pd.DataFrame, seed: int = 42):
     """Stratified 60/20/20 train/validation/test split."""
-    X, y = df[list(FEATURE_NAMES)], df[TARGET].astype(int)
-    X_tmp, X_test, y_tmp, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=seed)
+    X = df[list(FEATURE_NAMES)]
+    y = df[TARGET].astype(int)
+    X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=seed)
+    # 25% of the remaining 80% is 20% of all rows.
     X_train, X_val, y_train, y_val = train_test_split(
-        X_tmp, y_tmp, test_size=0.25, stratify=y_tmp, random_state=seed)
+        X_rest, y_rest, test_size=0.25, stratify=y_rest, random_state=seed)
     return X_train, X_val, X_test, y_train, y_val, y_test
 
 
@@ -169,13 +210,13 @@ def train(df: pd.DataFrame, kind: str = "forest", seed: int = 42,
     """Fit on train, choose the threshold on validation, report on the untouched test split."""
     X_train, X_val, X_test, y_train, y_val, y_test = split(df, seed)
     preprocessor = build_preprocessor()
-    Xt = preprocessor.fit_transform(X_train)
-    Xv = preprocessor.transform(X_val)
-    Xs = preprocessor.transform(X_test)
+    train_matrix = preprocessor.fit_transform(X_train)
+    val_matrix = preprocessor.transform(X_val)
+    test_matrix = preprocessor.transform(X_test)
 
-    model = _fit(kind, Xt, y_train, Xv, y_val, seed)
-    threshold = choose_threshold(y_val, _proba(model, Xv), recall_target)
-    test_proba = _proba(model, Xs)
+    model = _fit(kind, train_matrix, y_train, val_matrix, y_val, seed)
+    threshold = choose_threshold(y_val, _proba(model, val_matrix), recall_target)
+    test_proba = _proba(model, test_matrix)
     metrics = {
         "model": {"kind": kind, "label": MODEL_LABELS[kind]},
         "threshold": {"value": round(threshold, 4), "recall_target": recall_target,
@@ -193,30 +234,37 @@ def train(df: pd.DataFrame, kind: str = "forest", seed: int = 42,
 def cross_validate(df: pd.DataFrame, kinds: tuple[str, ...] = MODEL_KINDS, folds: int = 5, seed: int = 42,
                    recall_target: float = DEFAULT_RECALL_TARGET) -> dict:
     """Each fold chooses its threshold on a validation slice of its training rows, as `train` does."""
-    X, y = df[list(FEATURE_NAMES)], df[TARGET].astype(int)
-    runs: dict[str, list[dict]] = {k: [] for k in kinds}
-    for i, (tr, te) in enumerate(StratifiedKFold(folds, shuffle=True, random_state=seed).split(X, y)):
-        X_fit, X_val, y_fit, y_val = train_test_split(X.iloc[tr], y.iloc[tr], test_size=0.25,
-                                                      stratify=y.iloc[tr], random_state=seed)
-        pre = build_preprocessor()
-        Xf, Xv, Xt = pre.fit_transform(X_fit), pre.transform(X_val), pre.transform(X.iloc[te])
+    X = df[list(FEATURE_NAMES)]
+    y = df[TARGET].astype(int)
+    fold_metrics: dict[str, list[dict]] = {kind: [] for kind in kinds}
+    splitter = StratifiedKFold(folds, shuffle=True, random_state=seed)
+    for fold, (train_rows, test_rows) in enumerate(splitter.split(X, y)):
+        X_fit, X_val, y_fit, y_val = train_test_split(
+            X.iloc[train_rows], y.iloc[train_rows], test_size=0.25, stratify=y.iloc[train_rows], random_state=seed)
+        preprocessor = build_preprocessor()
+        fit_matrix = preprocessor.fit_transform(X_fit)
+        val_matrix = preprocessor.transform(X_val)
+        test_matrix = preprocessor.transform(X.iloc[test_rows])
         for kind in kinds:
-            model = _fit(kind, Xf, y_fit, Xv, y_val, seed + i)
-            cut = choose_threshold(y_val, _proba(model, Xv), recall_target)
-            runs[kind].append(classification_metrics(y.iloc[te], _proba(model, Xt), cut))
+            model = _fit(kind, fit_matrix, y_fit, val_matrix, y_val, seed + fold)
+            cut = choose_threshold(y_val, _proba(model, val_matrix), recall_target)
+            fold_metrics[kind].append(classification_metrics(y.iloc[test_rows], _proba(model, test_matrix), cut))
 
     summary: dict = {"folds": folds, "seed": seed, "recall_target": recall_target, "models": {}}
-    for kind, results in runs.items():
-        summary["models"][kind] = {
-            metric: {"mean": round(float(np.mean([r[metric] for r in results])), 4),
-                     "std": round(float(np.std([r[metric] for r in results])), 4)}
-            for metric in ("roc_auc", "recall", "npv", "precision", "accuracy", "flagged")
-        }
+    for kind, results in fold_metrics.items():
+        summary["models"][kind] = {metric: _mean_and_std(results, metric) for metric in CV_METRICS}
     return summary
+
+
+def _mean_and_std(results: list[dict], metric: str) -> dict:
+    values = [result[metric] for result in results]
+    return {"mean": _rounded(np.mean(values)), "std": _rounded(np.std(values))}
 
 
 def best_kind(cv: dict) -> str:
     """The kind with the highest mean ROC-AUC; ties go to the simpler model."""
-    order = ("logistic", "forest", "network")
+    simplest_first = ("logistic", "forest", "network")
     models = cv["models"]
-    return max((k for k in order if k in models), key=lambda k: (models[k]["roc_auc"]["mean"], -order.index(k)))
+    candidates = [kind for kind in simplest_first if kind in models]
+    # max() returns the first of several equal values, so a tie goes to the simpler model.
+    return max(candidates, key=lambda kind: models[kind]["roc_auc"]["mean"])
