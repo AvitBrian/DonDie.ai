@@ -1,5 +1,3 @@
-"""The clinical features the model uses, their units and ranges, and input validation."""
-
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -25,7 +23,6 @@ class Feature:
     typical: tuple[float, float] | None = None
 
     def flag(self, value: float) -> str | None:
-        """'low' or 'high' when a value sits outside the typical adult range."""
         if self.typical is None or self.kind == "binary":
             return None
         low, high = self.typical
@@ -83,20 +80,16 @@ FEATURES: tuple[Feature, ...] = (
 
 FEATURE_NAMES: tuple[str, ...] = tuple(f.name for f in FEATURES)
 
-# An uploaded dataset needs at least this many rows to train or evaluate on.
 MIN_DATASET_ROWS = 30
 
 
 class ValidationError(ValueError):
-    """`errors` maps field -> message."""
-
     def __init__(self, errors: dict[str, str]):
         self.errors = errors
         super().__init__("; ".join(f"{k}: {v}" for k, v in errors.items()))
 
 
 def parse_patient(data: Mapping[str, object]) -> dict[str, float]:
-    """Validate one patient's inputs and return them as floats in model order."""
     errors: dict[str, str] = {}
     values: dict[str, float] = {}
     for feature in FEATURES:
@@ -122,7 +115,6 @@ def parse_patient(data: Mapping[str, object]) -> dict[str, float]:
 
 
 def _range_message(feature: Feature) -> str:
-    """'Must be between 10 and 80 %.', leaving out the unit for unitless fields."""
     message = f"Must be between {feature.minimum:g} and {feature.maximum:g}"
     if feature.unit:
         message += f" {feature.unit}"
@@ -130,7 +122,6 @@ def _range_message(feature: Feature) -> str:
 
 
 def validate_dataset(df: pd.DataFrame, require_target: bool = True) -> pd.DataFrame:
-    """Return only the model features (and target) of an uploaded CSV, as numbers."""
     needed = list(FEATURE_NAMES)
     if require_target:
         needed.append(TARGET)

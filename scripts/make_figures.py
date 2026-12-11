@@ -23,7 +23,6 @@ DATA_FILE = ROOT / "data/raw/heart_failure_clinical_records_dataset.csv"
 
 
 def roc_series(service: ModelService, held: pd.DataFrame) -> list[Series]:
-    """One ROC series per model kind on the held-out patients; kinds not in use are retrained on the same split."""
     metrics = service.metrics
     seed = metrics.get("seed", 42)
     target = metrics.get("threshold", {}).get("recall_target", DEFAULT_RECALL_TARGET)

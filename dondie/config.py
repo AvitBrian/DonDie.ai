@@ -20,7 +20,6 @@ def _admin_token() -> str | None:
 
 
 def _secret_key() -> str:
-    # Without SECRET_KEY each start gets a new random key.
     return os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
 
@@ -38,5 +37,4 @@ class Config:
     TESTING: bool = False
 
     def as_flask(self) -> dict:
-        """The settings as a dict for `app.config.update`."""
         return asdict(self)

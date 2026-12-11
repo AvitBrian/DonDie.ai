@@ -25,7 +25,6 @@ class Series:
 
 
 def _svg(width: int, height: int, body: str, title: str) -> str:
-    """Wrap chart elements in an accessible, responsive <svg> with a background."""
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
         f'width="{width}" height="{height}" role="img" aria-label="{escape(title)}" '
@@ -36,7 +35,6 @@ def _svg(width: int, height: int, body: str, title: str) -> str:
 
 
 def _legend(items: list[tuple[str, str]], x: float, y: float) -> str:
-    """A row of colour swatches with labels, starting at (x, y)."""
     parts = []
     cursor = x
     for label, color in items:
@@ -48,7 +46,6 @@ def _legend(items: list[tuple[str, str]], x: float, y: float) -> str:
 
 
 def _operating_point(y_true, proba, threshold: float) -> tuple[float, float]:
-    """(false positive rate, true positive rate) when flagging at `threshold`."""
     y_true = np.asarray(y_true).astype(int)
     proba = np.asarray(proba).ravel()
     false_positive_rate = float((proba[y_true == 0] >= threshold).mean())
@@ -57,7 +54,6 @@ def _operating_point(y_true, proba, threshold: float) -> tuple[float, float]:
 
 
 def roc_chart(series: list[Series], title: str = "ROC curve") -> str:
-    """ROC curves with a hover tip at every threshold and a dot at each series' cut-off."""
     w, h = 440, 380
     left, right, top, bottom = 52, 16, 40, 48
     pw = w - left - right
@@ -101,7 +97,6 @@ def roc_chart(series: list[Series], title: str = "ROC curve") -> str:
 
 def distribution_chart(y_true, proba, title: str = "Predicted risk by outcome", bins: int = 10,
                        threshold: float | None = None) -> str:
-    """Grouped bars: how many survivors and how many deaths fall in each predicted-risk band."""
     y_true = np.asarray(y_true).astype(int)
     proba = np.asarray(proba).ravel()
     edges = np.linspace(0, 1, bins + 1)
@@ -134,7 +129,6 @@ def distribution_chart(y_true, proba, title: str = "Predicted risk by outcome", 
             y0 = sy(0)
             if n:
                 y1 = sy(n)
-                # Bar with rounded top corners; short bars get a smaller radius.
                 r = min(4, bar / 2, y0 - y1)
                 path = (f"M{x:.1f},{y0:.1f} V{y1 + r:.1f} Q{x:.1f},{y1:.1f} {x + r:.1f},{y1:.1f} "
                         f"H{x + bar - r:.1f} Q{x + bar:.1f},{y1:.1f} {x + bar:.1f},{y1 + r:.1f} V{y0:.1f} Z")
@@ -156,7 +150,6 @@ def distribution_chart(y_true, proba, title: str = "Predicted risk by outcome", 
 
 
 def cv_chart(cv: dict, labels: dict[str, str], title: str = "5-fold cross-validation") -> str:
-    """Horizontal bars with ± one standard deviation, one bar per model for each metric."""
     metrics = (("roc_auc", "ROC-AUC"), ("recall", "Deaths caught"), ("npv", "Survivors right"),
                ("precision", "Precision"), ("accuracy", "Accuracy"))
     # One colour per model, so at most as many models as there are colours.
@@ -185,12 +178,10 @@ def cv_chart(cv: dict, labels: dict[str, str], title: str = "5-fold cross-valida
                 continue
             by = y + j * (bar + gap)
             x1 = sx(m["mean"])
-            # Bar with rounded right-hand corners.
             r = min(4, bar / 2)
             path = (f"M{left},{by:.1f} H{x1 - r:.1f} Q{x1:.1f},{by:.1f} {x1:.1f},{by + r:.1f} "
                     f"V{by + bar - r:.1f} Q{x1:.1f},{by + bar:.1f} {x1 - r:.1f},{by + bar:.1f} H{left} Z")
             tip = f"{mname}, {name}: {m['mean']:.2f} ± {m['std']:.2f}"
-            # Error bar of one standard deviation, kept inside 0..1.
             lo = sx(max(0, m["mean"] - m["std"]))
             hi = sx(min(1, m["mean"] + m["std"]))
             body.append(f'<path d="{path}" fill="{SERIES[j]}"><title>{escape(tip)}</title></path>'

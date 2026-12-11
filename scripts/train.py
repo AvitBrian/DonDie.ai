@@ -29,7 +29,6 @@ from dondie.training import DEFAULT_RECALL_TARGET, MODEL_KINDS, best_kind, cross
 
 
 def choose_kind(requested: str, cv: dict | None) -> str:
-    """The --model choice, or with "auto" the cross-validation winner (logistic if cross-validation was skipped)."""
     if requested != "auto":
         return requested
     if cv:

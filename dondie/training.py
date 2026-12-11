@@ -1,7 +1,4 @@
-"""Training, threshold selection and evaluation, shared by scripts/train.py and the retrain page.
-
-The cut-off is chosen on the validation split, not fixed at 50%, so the test split stays untouched.
-"""
+"""The cut-off is chosen on the validation split, not fixed at 50%, so the test split stays untouched."""
 
 from __future__ import annotations
 
@@ -58,7 +55,6 @@ class ProbaModel:
 
 
 def build_preprocessor(features: list[str] | tuple[str, ...] = FEATURE_NAMES) -> ColumnTransformer:
-    """Fill missing values with the column mean, then standardise every feature."""
     numeric = Pipeline([
         ("imputer", SimpleImputer(strategy="mean")),
         ("scaler", StandardScaler()),
@@ -67,7 +63,6 @@ def build_preprocessor(features: list[str] | tuple[str, ...] = FEATURE_NAMES) ->
 
 
 def build_model(n_features: int, seed: int = 42):
-    """The original DonDie network."""
     import keras
     from keras import layers, regularizers
 
@@ -86,7 +81,6 @@ def build_model(n_features: int, seed: int = 42):
 
 
 def _fit(kind: str, X_train, y_train, X_val, y_val, seed: int):
-    """Fit one model of the given kind on already-preprocessed arrays."""
     if kind == "network":
         return _fit_network(X_train, y_train, X_val, y_val, seed)
     if kind == "logistic":
@@ -97,7 +91,6 @@ def _fit(kind: str, X_train, y_train, X_val, y_val, seed: int):
 
 
 def _fit_network(X_train, y_train, X_val, y_val, seed: int):
-    """Oversample deaths with SMOTE, then train until the validation loss stops improving."""
     import keras
 
     X_resampled, y_resampled = SMOTE(random_state=seed).fit_resample(X_train, y_train)
@@ -128,7 +121,6 @@ def _fit_forest(X_train, y_train, seed: int) -> ProbaModel:
 
 
 def _proba(model, X) -> np.ndarray:
-    """P(death) as a flat array, for both Keras models and `ProbaModel`."""
     return np.asarray(model.predict(X, verbose=0)).ravel()
 
 
@@ -150,14 +142,12 @@ def _rounded(value) -> float:
 
 
 def _share(part, whole) -> float | None:
-    """part / whole, rounded; None when there is nothing to divide by."""
     if not whole:
         return None
     return _rounded(part / whole)
 
 
 def classification_metrics(y_true, probabilities, threshold: float = DEFAULT_THRESHOLD) -> dict:
-    """Metrics for flagging every patient whose probability is at or above `threshold`."""
     y_true = np.asarray(y_true).astype(int)
     probabilities = np.asarray(probabilities).ravel()
     y_pred = (probabilities >= threshold).astype(int)
@@ -182,7 +172,6 @@ def classification_metrics(y_true, probabilities, threshold: float = DEFAULT_THR
 
 
 def trade_off(y_true, probabilities, chosen: float | None = None) -> list[dict]:
-    """Metrics at a few standard cut-offs, plus the chosen one, sorted low to high."""
     cuts = set(TRADE_OFF_CUTOFFS)
     if chosen is not None:
         cuts.add(round(float(chosen), 4))
@@ -195,7 +184,6 @@ def trade_off(y_true, probabilities, chosen: float | None = None) -> list[dict]:
 
 
 def split(df: pd.DataFrame, seed: int = 42):
-    """Stratified 60/20/20 train/validation/test split."""
     X = df[list(FEATURE_NAMES)]
     y = df[TARGET].astype(int)
     X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=seed)
@@ -206,7 +194,6 @@ def split(df: pd.DataFrame, seed: int = 42):
 
 
 def without_patients(df: pd.DataFrame, patients: pd.DataFrame) -> pd.DataFrame:
-    """Rows of `df` that are not among `patients`, matched on every feature and the outcome."""
     columns = [*FEATURE_NAMES, TARGET]
     rows = pd.MultiIndex.from_frame(df[columns].astype(float))
     excluded = pd.MultiIndex.from_frame(patients[columns].astype(float))
@@ -215,7 +202,6 @@ def without_patients(df: pd.DataFrame, patients: pd.DataFrame) -> pd.DataFrame:
 
 def train(df: pd.DataFrame, kind: str = "forest", seed: int = 42,
           recall_target: float = DEFAULT_RECALL_TARGET) -> TrainResult:
-    """Fit on train, choose the threshold on validation, report on the untouched test split."""
     X_train, X_val, X_test, y_train, y_val, y_test = split(df, seed)
     preprocessor = build_preprocessor()
     train_matrix = preprocessor.fit_transform(X_train)
@@ -270,7 +256,6 @@ def _mean_and_std(results: list[dict], metric: str) -> dict:
 
 
 def best_kind(cv: dict) -> str:
-    """The kind with the highest mean ROC-AUC; ties go to the simpler model."""
     simplest_first = ("logistic", "forest", "network")
     models = cv["models"]
     candidates = [kind for kind in simplest_first if kind in models]
