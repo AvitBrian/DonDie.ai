@@ -24,8 +24,17 @@ sys.path.insert(0, str(ROOT))
 import pandas as pd  # noqa: E402
 
 from dondie.model import ModelService  # noqa: E402
-from dondie.schema import validate_dataset  # noqa: E402
+from dondie.schema import TARGET, validate_dataset  # noqa: E402
 from dondie.training import DEFAULT_RECALL_TARGET, MODEL_KINDS, best_kind, cross_validate, train  # noqa: E402
+
+
+def choose_kind(requested: str, cv: dict | None) -> str:
+    """The --model choice, or with "auto" the cross-validation winner (logistic if cross-validation was skipped)."""
+    if requested != "auto":
+        return requested
+    if cv:
+        return best_kind(cv)
+    return "logistic"
 
 
 def main() -> int:
@@ -50,15 +59,19 @@ def main() -> int:
             print(f"  {kind:9s} ROC-AUC {m['roc_auc']['mean']:.3f} ± {m['roc_auc']['std']:.3f}   "
                   f"deaths caught {m['recall']['mean']:.0%}   survivors right {m['npv']['mean']:.0%}")
 
-    kind = args.model if args.model != "auto" else (best_kind(cv) if cv else "logistic")
+    kind = choose_kind(args.model, cv)
     print(f"Training {kind}...")
     result = train(df, kind=kind, seed=args.seed, recall_target=args.recall_target)
+    if args.model == "auto":
+        selection = "highest mean cross-validated ROC-AUC"
+    else:
+        selection = "chosen with --model"
     metrics = {
         **result.metrics,
         "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "dataset": {"file": args.data.name, "rows": int(len(df)),
-                    "positive_rate": round(float(df["DEATH_EVENT"].mean()), 4)},
-        "selection": "highest mean cross-validated ROC-AUC" if args.model == "auto" else "chosen with --model",
+                    "positive_rate": round(float(df[TARGET].mean()), 4)},
+        "selection": selection,
     }
     if cv:
         metrics["cross_validation"] = cv

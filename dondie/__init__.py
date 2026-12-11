@@ -13,6 +13,7 @@ __version__ = "2.0.0"
 
 
 def create_app(config: Config | None = None) -> Flask:
+    """Build the Flask app and load the current model once, at start-up."""
     config = config or Config()
     app = Flask(__name__)
     app.config.update(config.as_flask())
@@ -27,7 +28,10 @@ def create_app(config: Config | None = None) -> Flask:
 
     @app.context_processor
     def inject_globals():
-        return {"app_version": __version__,
-                "model_metrics": app.extensions["model_service"].metrics}
+        # Read on every render so templates see the metrics of a model swapped in by /retrain.
+        return {
+            "app_version": __version__,
+            "model_metrics": app.extensions["model_service"].metrics,
+        }
 
     return app

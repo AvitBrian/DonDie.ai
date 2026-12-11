@@ -29,32 +29,62 @@ class Feature:
         if self.typical is None or self.kind == "binary":
             return None
         low, high = self.typical
-        return "low" if value < low else "high" if value > high else None
+        if value < low:
+            return "low"
+        if value > high:
+            return "high"
+        return None
 
 
 FEATURES: tuple[Feature, ...] = (
-    Feature("ejection_fraction", "Ejection fraction", "%", "number", 10, 80, 1, 38,
-            "Share of blood the left ventricle pumps out with each beat.",
-            group="Heart", typical=(50, 70)),
-    Feature("serum_creatinine", "Serum creatinine", "mg/dL", "number", 0.3, 10, 0.1, 1.1,
-            "Kidney function marker.", group="Bloodwork", typical=(0.6, 1.3)),
-    Feature("creatinine_phosphokinase", "Creatinine phosphokinase (CPK)", "mcg/L", "number", 10, 10000, 1, 250,
-            "Enzyme released when muscle, including heart muscle, is damaged.",
-            group="Bloodwork", typical=(10, 120)),
-    Feature("platelets", "Platelets", "per mL", "number", 25000, 900000, 1000, 263000,
-            "Platelet count.", group="Bloodwork", typical=(150000, 450000)),
-    Feature("age", "Age", "years", "number", 18, 110, 1, 60,
-            "Age at the time of assessment.", group="History"),
-    Feature("diabetes", "Diabetes", "", "binary", 0, 1, 1, 0,
-            "Diagnosed diabetes.", group="History"),
-    Feature("high_blood_pressure", "High blood pressure", "", "binary", 0, 1, 1, 0,
-            "Diagnosed hypertension.", group="History"),
+    Feature(
+        name="ejection_fraction", label="Ejection fraction", unit="%", kind="number",
+        minimum=10, maximum=80, step=1, default=38,
+        help="Share of blood the left ventricle pumps out with each beat.",
+        group="Heart", typical=(50, 70),
+    ),
+    Feature(
+        name="serum_creatinine", label="Serum creatinine", unit="mg/dL", kind="number",
+        minimum=0.3, maximum=10, step=0.1, default=1.1,
+        help="Kidney function marker.",
+        group="Bloodwork", typical=(0.6, 1.3),
+    ),
+    Feature(
+        name="creatinine_phosphokinase", label="Creatinine phosphokinase (CPK)", unit="mcg/L", kind="number",
+        minimum=10, maximum=10000, step=1, default=250,
+        help="Enzyme released when muscle, including heart muscle, is damaged.",
+        group="Bloodwork", typical=(10, 120),
+    ),
+    Feature(
+        name="platelets", label="Platelets", unit="per mL", kind="number",
+        minimum=25000, maximum=900000, step=1000, default=263000,
+        help="Platelet count.",
+        group="Bloodwork", typical=(150000, 450000),
+    ),
+    Feature(
+        name="age", label="Age", unit="years", kind="number",
+        minimum=18, maximum=110, step=1, default=60,
+        help="Age at the time of assessment.",
+        group="History",
+    ),
+    Feature(
+        name="diabetes", label="Diabetes", unit="", kind="binary",
+        minimum=0, maximum=1, step=1, default=0,
+        help="Diagnosed diabetes.",
+        group="History",
+    ),
+    Feature(
+        name="high_blood_pressure", label="High blood pressure", unit="", kind="binary",
+        minimum=0, maximum=1, step=1, default=0,
+        help="Diagnosed hypertension.",
+        group="History",
+    ),
 )
 
-GROUPS: tuple[str, ...] = ("Heart", "Bloodwork", "History")
-
 FEATURE_NAMES: tuple[str, ...] = tuple(f.name for f in FEATURES)
-_BY_NAME = {f.name: f for f in FEATURES}
+
+# An uploaded dataset needs at least this many rows to train or evaluate on.
+MIN_DATASET_ROWS = 30
 
 
 class ValidationError(ValueError):
@@ -83,10 +113,7 @@ def parse_patient(data: Mapping[str, object]) -> dict[str, float]:
             errors[feature.name] = "Choose yes or no."
             continue
         if not feature.minimum <= value <= feature.maximum:
-            errors[feature.name] = (
-                f"Must be between {feature.minimum:g} and {feature.maximum:g}"
-                + (f" {feature.unit}" if feature.unit else "") + "."
-            )
+            errors[feature.name] = _range_message(feature)
             continue
         values[feature.name] = value
     if errors:
@@ -94,9 +121,19 @@ def parse_patient(data: Mapping[str, object]) -> dict[str, float]:
     return values
 
 
+def _range_message(feature: Feature) -> str:
+    """'Must be between 10 and 80 %.', leaving out the unit for unitless fields."""
+    message = f"Must be between {feature.minimum:g} and {feature.maximum:g}"
+    if feature.unit:
+        message += f" {feature.unit}"
+    return message + "."
+
+
 def validate_dataset(df: pd.DataFrame, require_target: bool = True) -> pd.DataFrame:
     """Return only the model features (and target) of an uploaded CSV, as numbers."""
-    needed = list(FEATURE_NAMES) + ([TARGET] if require_target else [])
+    needed = list(FEATURE_NAMES)
+    if require_target:
+        needed.append(TARGET)
     missing = [c for c in needed if c not in df.columns]
     if missing:
         raise ValidationError({"file": f"Missing column(s): {', '.join(missing)}."})
@@ -109,10 +146,6 @@ def validate_dataset(df: pd.DataFrame, require_target: bool = True) -> pd.DataFr
             raise ValidationError({"file": f"{TARGET} must contain only 0 and 1."})
         if out[TARGET].nunique() < 2:
             raise ValidationError({"file": f"{TARGET} must contain both outcomes (0 and 1)."})
-    if len(out) < 30:
-        raise ValidationError({"file": "Upload at least 30 rows."})
+    if len(out) < MIN_DATASET_ROWS:
+        raise ValidationError({"file": f"Upload at least {MIN_DATASET_ROWS} rows."})
     return out
-
-
-def feature(name: str) -> Feature:
-    return _BY_NAME[name]
