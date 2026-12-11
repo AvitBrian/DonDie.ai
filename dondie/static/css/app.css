@@ -43,8 +43,6 @@ p { margin: 0 0 12px; }
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
 
-/* Header (grey band, current page as a white tab) */
-
 .masthead { background: var(--masthead); }
 .masthead__inner {
   max-width: 960px;
@@ -70,16 +68,12 @@ p { margin: 0 0 12px; }
   .nav a { padding: 4px 8px; }
 }
 
-/* Page */
-
 main { padding: 32px 16px 64px; }
 .page { max-width: 720px; margin: 0 auto; }
 .page--narrow { max-width: 600px; }
 .page--wide { max-width: 960px; }
 .page__head { padding-bottom: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
 .page__head p { color: var(--muted); margin: 0; }
-
-/* Form */
 
 fieldset { border: 0; margin: 0; padding: 4px 0 8px; min-width: 0; }
 legend { display: block; font-size: 13px; font-weight: 600; color: var(--muted); padding: 12px 0 0; margin-bottom: 10px; float: left; width: 100%; }
@@ -178,8 +172,6 @@ input[type="file"], input[type="password"] {
 }
 input[type="file"] { padding: 3px; }
 
-/* Result */
-
 .readout { display: flex; align-items: baseline; gap: 12px; margin: 16px 0 4px; }
 .readout__value { font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
 .readout__band { font-size: 16px; font-weight: 600; }
@@ -194,8 +186,6 @@ input[type="file"] { padding: 3px; }
 .scale__bands span:nth-child(3) { background: var(--high); }
 .scale__labels { display: grid; grid-template-columns: 33fr 34fr 33fr; font-size: 12px; color: var(--muted); margin-top: 4px; }
 .scale__marker { position: absolute; top: -5px; width: 3px; height: 18px; background: var(--text); border-radius: 2px; transform: translateX(-1px); box-shadow: 0 0 0 2px var(--bg); }
-
-/* Tables and metrics */
 
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -219,15 +209,12 @@ td.num, th.num { text-align: right; padding-right: 16px; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Evaluation layout and charts */
-
 .eval-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 16px; }
 .eval-bar form { margin: 0; }
 .eval-bar__upload { display: flex; gap: 8px; align-items: center; flex: 1; min-width: 300px; }
 .eval-bar__upload input[type="file"] { max-width: 320px; }
 .button[disabled] { opacity: 0.5; cursor: not-allowed; }
 
-/* Results block: centred heading, number-first stats, centred charts */
 .report { margin-top: 48px; }
 .report__head { text-align: center; margin-bottom: 24px; }
 .report__head h2 { margin: 0 0 4px; font-size: 20px; }
@@ -271,12 +258,9 @@ td.num, th.num { text-align: right; padding-right: 16px; }
 table tr.is-chosen td { background: var(--subtle); }
 .tradeoff td:first-child { white-space: nowrap; }
 
-/* Assessment form layout */
-
 .page--assess { max-width: 800px; }
 .assess { display: flex; flex-direction: column; }
 
-/* Risk analysis: full width under the title, light grey area, no border */
 .risk-live {
   margin-top: 16px;
   padding: 16px 20px;
@@ -292,7 +276,6 @@ table tr.is-chosen td { background: var(--subtle); }
 .risk-live .scale { margin: 12px 0 0; }
 .risk-live .scale__marker { box-shadow: 0 0 0 2px var(--subtle); }
 
-/* History: Age narrow, the two yes/no questions beside it */
 .fields--inline { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .fields--inline .field--age .input-unit { width: 100px; }
 
@@ -306,7 +289,6 @@ main.main--fill { flex: 1 0 auto; display: flex; flex-direction: column; padding
 .button--large { height: 40px; padding: 0 40px; font-size: 15px; }
 .assess__submit .note { color: var(--muted); font-size: 11px; line-height: 1.4; margin: 0; padding-top: 24px; max-width: none; }
 
-/* On phones the live result sits just above the button */
 @media (max-width: 640px) {
   .risk-live { order: 3; margin-top: 8px; }
   .assess__measures { order: 1; }

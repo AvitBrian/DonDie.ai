@@ -1,5 +1,3 @@
-"""Loads the model and preprocessor, serves predictions and swaps in a retrained model at runtime."""
-
 from __future__ import annotations
 
 import json
@@ -22,9 +20,9 @@ import pandas as pd
 
 from .schema import FEATURE_NAMES
 
-KERAS_FILE = "model.keras"  # neural network
+KERAS_FILE = "model.keras"
 WEIGHTS_FILE = "model.weights.h5"  # neural-network fallback that loads across Keras 3 versions
-SKLEARN_FILE = "model.joblib"  # logistic regression or random forest
+SKLEARN_FILE = "model.joblib"
 PREPROCESSOR_FILE = "preprocessor.joblib"
 METRICS_FILE = "metrics.json"
 TEST_FILE = "test_set.csv"  # held-out patients the current model never trained on
@@ -40,7 +38,6 @@ RISK_BANDS = ((0.33, "Low"), (0.67, "Moderate"), (1.01, "High"))
 
 
 def risk_band(probability: float) -> str:
-    """The Low / Moderate / High label shown next to a probability."""
     for upper, label in RISK_BANDS:
         if probability < upper:
             return label
@@ -101,7 +98,6 @@ class ModelService:
         return float(self.metrics.get("threshold", {}).get("value", 0.5))
 
     def load(self) -> None:
-        """Load the saved artifacts. On failure the service stays not ready and the reason is logged."""
         metrics_path = self.artifacts_dir / METRICS_FILE
         pre_path = self.artifacts_dir / PREPROCESSOR_FILE
         if not pre_path.exists():
@@ -140,12 +136,10 @@ class ModelService:
             return model
 
     def _frame(self, rows: list[dict] | pd.DataFrame) -> pd.DataFrame:
-        """Only the model's feature columns, in model order."""
         frame = rows if isinstance(rows, pd.DataFrame) else pd.DataFrame(rows)
         return frame[list(FEATURE_NAMES)]
 
     def predict_proba(self, rows: list[dict] | pd.DataFrame) -> np.ndarray:
-        """P(death) for each row."""
         if not self.ready:
             raise RuntimeError("Model artifacts are not loaded. Run scripts/train.py first.")
         with self._lock:
@@ -157,7 +151,6 @@ class ModelService:
         return Prediction(probability, risk_band(probability), self.threshold)
 
     def held_out(self) -> pd.DataFrame | None:
-        """The test split saved with the current model, or None if there is none."""
         path = self.artifacts_dir / TEST_FILE
         return pd.read_csv(path) if path.exists() else None
 
@@ -185,7 +178,6 @@ class ModelService:
         return self.artifacts_dir / f"{STAGING_PREFIX}{name}"
 
     def _stage(self, model, preprocessor, metrics: dict, test_frame: pd.DataFrame | None) -> list[str]:
-        """Write the new artifacts under temporary names and return the names of the files written."""
         written = []
         if _model_kind(metrics) == "network":
             model.save(self._staged_path(KERAS_FILE))
@@ -203,7 +195,6 @@ class ModelService:
         return written
 
     def _back_up(self) -> Path | None:
-        """Copy the current artifacts to history/<UTC time>/."""
         existing = [name for name in ALL_FILES if (self.artifacts_dir / name).exists()]
         if not existing:
             return None
@@ -215,7 +206,6 @@ class ModelService:
         return backup
 
     def _swap_in(self, written: list[str]) -> None:
-        """Rename the staged files over the current ones and remove model files the new kind does not use."""
         for name in written:
             os.replace(self._staged_path(name), self.artifacts_dir / name)
         # A new model of another kind would otherwise leave the old kind's file next to it (it is in the backup).
@@ -224,6 +214,5 @@ class ModelService:
                 (self.artifacts_dir / name).unlink(missing_ok=True)
 
     def _remove_staged(self) -> None:
-        """Delete temporary files left by a failed write; after a successful swap there are none."""
         for name in ALL_FILES:
             self._staged_path(name).unlink(missing_ok=True)

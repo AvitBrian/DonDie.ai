@@ -102,11 +102,7 @@ def test_about_shows_cross_validation_chart(client):
 
 
 def test_retrain_with_token_compares_and_swaps(tmp_path):
-    import shutil
-
-    for f in (ROOT / "artifacts").iterdir():
-        if f.is_file():
-            shutil.copy2(f, tmp_path / f.name)
+    _copy_artifacts(tmp_path)
     app = create_app(Config(ARTIFACTS_DIR=tmp_path, ADMIN_TOKEN="t"))
     data = {"token": "t", "datafile": (io.BytesIO(DATA.read_bytes()), "patients.csv")}
     response = app.test_client().post("/retrain", data=data, content_type="multipart/form-data")

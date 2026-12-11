@@ -1,5 +1,3 @@
-"""Clinician form, batch evaluation, guarded retraining, model card, JSON API and health check."""
-
 from __future__ import annotations
 
 import hmac
@@ -27,12 +25,10 @@ log = logging.getLogger(__name__)
 
 
 def service() -> ModelService:
-    """The app's shared model service, created in `create_app`."""
     return current_app.extensions["model_service"]
 
 
 def _read_csv_upload() -> pd.DataFrame:
-    """The uploaded `datafile` as a DataFrame; ValidationError if it is missing or unreadable."""
     file = request.files.get("datafile")
     if file is None or not file.filename:
         raise ValidationError({"file": "Choose a CSV file to upload."})
@@ -40,7 +36,7 @@ def _read_csv_upload() -> pd.DataFrame:
         raise ValidationError({"file": "The file must be a .csv."})
     try:
         return pd.read_csv(file)
-    except Exception as exc:  # malformed CSV
+    except Exception as exc:
         raise ValidationError({"file": f"Could not read the CSV ({exc.__class__.__name__})."}) from exc
 
 
@@ -84,7 +80,6 @@ def evaluate():
 
 
 def _patients_to_evaluate(held_out: pd.DataFrame | None) -> tuple[pd.DataFrame, str]:
-    """The saved held-out patients or a validated upload, with "held_out" or "upload" as the source."""
     if request.form.get("action") != "current":
         return validate_dataset(_read_csv_upload()), "upload"
     if held_out is None:
@@ -94,7 +89,6 @@ def _patients_to_evaluate(held_out: pd.DataFrame | None) -> tuple[pd.DataFrame, 
 
 
 def _score_current_model(df: pd.DataFrame) -> dict:
-    """Metrics, the cut-off table and both charts for the current model on labelled patients."""
     proba = service().predict_proba(df)
     y = df[TARGET].astype(int).values
     cut = service().threshold
@@ -106,7 +100,6 @@ def _score_current_model(df: pd.DataFrame) -> dict:
 
 
 def _token_ok(supplied: str | None) -> bool:
-    """Constant-time comparison with the configured admin token; always False when none is set."""
     expected = current_app.config.get("ADMIN_TOKEN")
     return bool(expected) and bool(supplied) and hmac.compare_digest(supplied, expected)
 
@@ -131,7 +124,6 @@ def retrain():
     except ValidationError as err:
         return render_template("retrain.html", enabled=True, outcome=None, errors=err.errors), 422
 
-    # The new model keeps the current model's kind and recall target.
     recall_target = service().metrics.get("threshold", {}).get("recall_target", DEFAULT_RECALL_TARGET)
     candidate = train(df, kind=service().kind, recall_target=recall_target)
     if current_held_out is not None:
@@ -158,10 +150,6 @@ def retrain():
 
 
 def _compare_models(candidate: TrainResult, patients: pd.DataFrame) -> tuple[dict, dict | None, list[Series]]:
-    """Metrics of the new model and, if one is loaded, the current model on the same patients, plus ROC series.
-
-    Each model is scored at its own cut-off.
-    """
     y = patients[TARGET].astype(int).values
     new_features = candidate.preprocessor.transform(patients[list(FEATURE_NAMES)])
     new_proba = candidate.model.predict(new_features, verbose=0).ravel()
@@ -177,7 +165,6 @@ def _compare_models(candidate: TrainResult, patients: pd.DataFrame) -> tuple[dic
 
 
 def _should_promote(new: dict, current: dict | None) -> bool:
-    """Use the new model unless the current one has a higher ROC-AUC (a missing AUC counts as 0)."""
     if current is None:
         return True
     return (new["roc_auc"] or 0) >= (current["roc_auc"] or 0)

@@ -13,7 +13,6 @@ __version__ = "2.0.0"
 
 
 def create_app(config: Config | None = None) -> Flask:
-    """Build the Flask app and load the current model once, at start-up."""
     config = config or Config()
     app = Flask(__name__)
     app.config.update(config.as_flask())
