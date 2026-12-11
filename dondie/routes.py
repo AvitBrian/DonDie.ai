@@ -1,5 +1,4 @@
-"""HTTP routes: the clinician form, batch evaluation, guarded retraining,
-a model card page, a JSON API and a health check."""
+"""Clinician form, batch evaluation, guarded retraining, model card, JSON API and health check."""
 
 from __future__ import annotations
 

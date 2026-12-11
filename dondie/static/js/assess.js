@@ -1,6 +1,4 @@
-// Live risk analysis on the assessment form.
-// As values are entered, the form asks the JSON API for a prediction and shows it
-// in the "Risk analysis" panel. Without JavaScript the form still works as before.
+// Live risk from the JSON API as the form is filled in; the form still works without JavaScript.
 (function () {
   "use strict";
 

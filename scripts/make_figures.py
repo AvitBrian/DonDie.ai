@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
 """Regenerate the README figures in docs/figures/ from the current artifacts.
 
-    python scripts/make_figures.py
-
-Draws the ROC curves of all three model kinds on the current model's held-out
-patients (each trained on the same training split), the predicted-risk
-distribution of the model in use, and the cross-validation comparison.
+The other model kinds are retrained on the same split so every ROC curve uses the same held-out patients.
 """
 
 from __future__ import annotations
