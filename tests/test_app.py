@@ -1,4 +1,7 @@
 import io
+import sys
+
+import pytest
 
 from dondie import create_app
 from dondie.config import Config
@@ -67,7 +70,7 @@ def test_retrain_disabled_without_token():
 
 
 def test_network_loads_from_weights_when_model_file_is_unreadable(monkeypatch, tmp_path):
-    import keras
+    keras = pytest.importorskip("keras")
     import pandas as pd
 
     from dondie.model import ModelService
@@ -161,3 +164,13 @@ def test_failed_save_keeps_current_model(tmp_path):
     assert not list(tmp_path.glob(f"{STAGING_PREFIX}*"))
     assert service.model is current_model
     assert ModelService(tmp_path).ready
+
+
+def test_app_runs_without_tensorflow(monkeypatch):
+    from dondie.model import ModelService
+
+    monkeypatch.setitem(sys.modules, "keras", None)
+    monkeypatch.setitem(sys.modules, "tensorflow", None)
+    service = ModelService(ROOT / "artifacts")
+    assert service.ready and service.kind == "forest"
+    assert 0 <= service.predict(VALID_PATIENT).probability <= 1

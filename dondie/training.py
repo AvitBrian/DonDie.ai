@@ -62,8 +62,16 @@ def build_preprocessor(features: list[str] | tuple[str, ...] = FEATURE_NAMES) ->
     return ColumnTransformer([("num", numeric, list(features))])
 
 
+def import_keras():
+    try:
+        import keras
+    except ImportError as exc:
+        raise RuntimeError("The neural network needs TensorFlow: pip install -r requirements-train.txt") from exc
+    return keras
+
+
 def build_model(n_features: int, seed: int = 42):
-    import keras
+    keras = import_keras()
     from keras import layers, regularizers
 
     keras.utils.set_random_seed(seed)
@@ -91,7 +99,7 @@ def _fit(kind: str, X_train, y_train, X_val, y_val, seed: int):
 
 
 def _fit_network(X_train, y_train, X_val, y_val, seed: int):
-    import keras
+    keras = import_keras()
 
     X_resampled, y_resampled = SMOTE(random_state=seed).fit_resample(X_train, y_train)
     model = build_model(X_resampled.shape[1], seed)

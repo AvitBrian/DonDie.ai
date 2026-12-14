@@ -36,7 +36,7 @@ On 60 held-out patients, the random forest caught 16 of 19 deaths, and 89% of th
 git clone https://github.com/AvitBrian/DonDie.ai.git
 cd DonDie.ai
 python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.txt   # the app, training (with TensorFlow) and the tests
 cp .env.example .env            # set SECRET_KEY; set DONDIE_ADMIN_TOKEN to turn on retraining
 flask --app wsgi run --debug    # http://127.0.0.1:5000
 pytest -q
@@ -48,6 +48,8 @@ Or with Docker:
 docker build -t dondie .
 docker run --rm -p 8000:8000 --env-file .env dondie   # http://127.0.0.1:8000
 ```
+
+The image installs only `requirements.txt`, without TensorFlow, so it serves the random forest or logistic model; a neural network needs `requirements-train.txt`.
 
 To retrain from the command line:
 

@@ -1,8 +1,6 @@
 # Runtime dependencies (direct only; pip resolves the rest)
 flask==3.0.3
 gunicorn==23.0.0
-tensorflow==2.20.0
-keras>=3.10,<4  # the app falls back to model.weights.h5 if this Keras can't read model.keras
 scikit-learn==1.5.2
 imbalanced-learn==0.12.4
 pandas==2.2.3

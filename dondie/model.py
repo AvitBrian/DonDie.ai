@@ -119,7 +119,9 @@ class ModelService:
 
     def _load_network(self):
         """Files saved by a newer Keras can carry settings older versions reject; then load the weights."""
-        import keras
+        from .training import import_keras
+
+        keras = import_keras()
 
         try:
             return keras.models.load_model(self.artifacts_dir / KERAS_FILE, compile=False)

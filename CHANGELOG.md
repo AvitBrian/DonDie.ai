@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- TensorFlow moved to `requirements-train.txt`. The app and the Docker image no longer install it; only training and a neural-network model need it.
+
 ## v2.0.0
 
 ### Breaking changes
