@@ -4,27 +4,27 @@
     "label": "Random forest"
   },
   "threshold": {
-    "value": 0.3705,
+    "value": 0.37635448553673856,
     "recall_target": 0.85,
     "chosen_on": "validation split"
   },
   "test": {
     "n": 60,
-    "accuracy": 0.6667,
-    "precision": 0.4848,
-    "recall": 0.8421,
-    "npv": 0.8889,
+    "accuracy": 0.65,
+    "precision": 0.4688,
+    "recall": 0.7895,
+    "npv": 0.8571,
     "specificity": 0.5854,
-    "flagged": 0.55,
-    "f1": 0.6154,
+    "flagged": 0.5333,
+    "f1": 0.5882,
     "roc_auc": 0.7574,
     "confusion_matrix": {
       "tn": 24,
       "fp": 17,
-      "fn": 3,
-      "tp": 16
+      "fn": 4,
+      "tp": 15
     },
-    "threshold": 0.3705
+    "threshold": 0.3764
   },
   "trade_off": [
     {
@@ -67,21 +67,21 @@
     },
     {
       "n": 60,
-      "accuracy": 0.6667,
-      "precision": 0.4848,
-      "recall": 0.8421,
-      "npv": 0.8889,
+      "accuracy": 0.65,
+      "precision": 0.4688,
+      "recall": 0.7895,
+      "npv": 0.8571,
       "specificity": 0.5854,
-      "flagged": 0.55,
-      "f1": 0.6154,
+      "flagged": 0.5333,
+      "f1": 0.5882,
       "roc_auc": 0.7574,
       "confusion_matrix": {
         "tn": 24,
         "fp": 17,
-        "fn": 3,
-        "tp": 16
+        "fn": 4,
+        "tp": 15
       },
-      "threshold": 0.3705,
+      "threshold": 0.3764,
       "chosen": true
     },
     {
@@ -138,7 +138,7 @@
     "high_blood_pressure"
   ],
   "seed": 42,
-  "trained_at": "2026-11-26T17:08:01+00:00",
+  "trained_at": "2026-12-21T13:31:33+00:00",
   "dataset": {
     "file": "heart_failure_clinical_records_dataset.csv",
     "rows": 299,
@@ -150,32 +150,6 @@
     "seed": 42,
     "recall_target": 0.85,
     "models": {
-      "network": {
-        "roc_auc": {
-          "mean": 0.7626,
-          "std": 0.0594
-        },
-        "recall": {
-          "mean": 0.7737,
-          "std": 0.1694
-        },
-        "npv": {
-          "mean": 0.8509,
-          "std": 0.0822
-        },
-        "precision": {
-          "mean": 0.4704,
-          "std": 0.0658
-        },
-        "accuracy": {
-          "mean": 0.6289,
-          "std": 0.1003
-        },
-        "flagged": {
-          "mean": 0.5455,
-          "std": 0.1691
-        }
-      },
       "logistic": {
         "roc_auc": {
           "mean": 0.7722,
@@ -186,20 +160,20 @@
           "std": 0.1631
         },
         "npv": {
-          "mean": 0.8687,
-          "std": 0.0899
+          "mean": 0.8714,
+          "std": 0.0901
         },
         "precision": {
-          "mean": 0.4395,
-          "std": 0.0241
+          "mean": 0.4493,
+          "std": 0.0263
         },
         "accuracy": {
-          "mean": 0.6018,
-          "std": 0.0446
+          "mean": 0.6152,
+          "std": 0.044
         },
         "flagged": {
-          "mean": 0.5859,
-          "std": 0.1445
+          "mean": 0.5725,
+          "std": 0.139
         }
       },
       "forest": {
@@ -212,20 +186,20 @@
           "std": 0.1487
         },
         "npv": {
-          "mean": 0.8712,
-          "std": 0.0713
+          "mean": 0.8721,
+          "std": 0.0706
         },
         "precision": {
-          "mean": 0.4968,
-          "std": 0.0391
+          "mean": 0.502,
+          "std": 0.0462
         },
         "accuracy": {
-          "mean": 0.6688,
-          "std": 0.0398
+          "mean": 0.6721,
+          "std": 0.0441
         },
         "flagged": {
-          "mean": 0.5122,
-          "std": 0.1166
+          "mean": 0.5089,
+          "std": 0.1209
         }
       }
     }

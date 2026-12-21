@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Assess a patient{% endblock %}
+{% from "_scale.html" import scale with context %}
 
 {% macro field(f) %}
 {% set value = values.get(f.name, f.default|int|string if f.kind == 'binary' else '') %}
@@ -39,7 +40,7 @@
   {% if errors %}
   <div class="flash" role="alert">
     <strong>Check {{ errors|length }} value{{ 's' if errors|length > 1 }}</strong>
-    <ul>{% for name, message in errors.items() %}<li><a href="#{{ name }}">{{ (features|selectattr('name', 'equalto', name)|first).label }}</a>: {{ message }}</li>{% endfor %}</ul>
+    <ul>{% for f in features if f.name in errors %}<li><a href="#{{ f.name }}">{{ f.label }}</a>: {{ errors[f.name] }}</li>{% endfor %}</ul>
   </div>
   {% endif %}
 
@@ -54,13 +55,9 @@
         <div class="readout">
           <span class="readout__value" id="risk-live-value"></span>
           <span class="readout__band" id="risk-live-band"></span>
-          <span class="risk-live__flag small" id="risk-live-flag"></span>
+          <span class="risk-live__flag small"><strong id="risk-live-flag"></strong> <span id="risk-live-cut"></span></span>
         </div>
-        <div class="scale" aria-hidden="true">
-          <div class="scale__bands"><span></span><span></span><span></span></div>
-          <div class="scale__marker" id="risk-live-marker"></div>
-          <div class="scale__labels"><span>Low, under 33%</span><span>Moderate, 33–67%</span><span>High, over 67%</span></div>
-        </div>
+        {{ scale() }}
       </div>
     </section>
 
@@ -84,5 +81,5 @@
     </div>
   </div>
 </form>
-<script src="{{ url_for('static', filename='js/assess.js') }}" defer></script>
+<script type="module" src="{{ url_for('static', filename='js/assess.js') }}"></script>
 {% endblock %}

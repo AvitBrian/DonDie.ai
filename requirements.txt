@@ -1,8 +1,8 @@
 # Runtime dependencies (direct only; pip resolves the rest)
 flask==3.1.3
 gunicorn==23.0.0
-scikit-learn==1.5.2
-imbalanced-learn==0.12.4
+scikit-learn==1.7.2
 pandas==2.2.3
 numpy>=1.26,<2.3
 joblib>=1.4
+matplotlib==3.11.2

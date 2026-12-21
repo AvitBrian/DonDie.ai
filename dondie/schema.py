@@ -98,7 +98,7 @@ def parse_patient(data: Mapping[str, object]) -> dict[str, float]:
             errors[feature.name] = "This field is required."
             continue
         try:
-            value = float(raw)  # type: ignore[arg-type]
+            value = float(raw)
         except (TypeError, ValueError):
             errors[feature.name] = "Enter a number."
             continue

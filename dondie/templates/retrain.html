@@ -7,9 +7,9 @@
     <p>Train a new model on a labelled CSV. It replaces the current model only if it scores at least as well.</p>
   </div>
   {% if not enabled %}
-    <p style="padding-top:16px">Retraining is turned off on this server. To turn it on, set the <code>DONDIE_ADMIN_TOKEN</code> environment variable and restart the app.</p>
+    <p>Retraining is turned off on this server. To turn it on, set the <code>DONDIE_ADMIN_TOKEN</code> environment variable and restart the app.</p>
   {% else %}
-    <p class="muted" style="padding-top:16px">DonDie scores both models on the patients the current model was tested on, which the new model does not train on, and keeps the new one only if its ROC-AUC is at least as high. The new model is the same kind as the current one and gets its own cut-off, chosen the same way. The previous model is backed up first.</p>
+    <p class="muted">DonDie scores both models on the patients the current model was tested on, which the new model does not train on, and keeps the new one only if its ROC-AUC is at least as high. The new model is the same kind as the current one and gets its own cut-off, chosen the same way. The previous model is backed up first.</p>
 
     {% if errors %}<div class="flash" role="alert"><strong>Retraining did not start</strong><ul>{% for m in errors.values() %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
 
@@ -19,14 +19,14 @@
         <p>Trained on {{ outcome.rows }} rows and scored on {{ outcome.held_out }} held-out patients that neither model trained on.</p>
       </div>
       <table class="compare">
-        <thead><tr><th scope="col">Metric</th>{% if outcome.current %}<th scope="col" class="num">Current model</th>{% endif %}<th scope="col" class="num">New model</th></tr></thead>
+        <thead><tr><th scope="col">Metric</th><th scope="col" class="num">Current model</th><th scope="col" class="num">New model</th></tr></thead>
         <tbody>
           {% for key, name in [('threshold', 'Cut-off'), ('roc_auc', 'ROC-AUC'), ('recall', 'Deaths caught'), ('npv', 'Predicted survivors who survived'), ('precision', 'Flagged who died'), ('flagged', 'Patients flagged')] %}
-          <tr><td>{{ name }}</td>{% if outcome.current %}<td class="num">{{ '%.2f'|format(outcome.current[key]) if outcome.current[key] is not none else '—' }}</td>{% endif %}<td class="num">{{ '%.2f'|format(outcome.new[key]) if outcome.new[key] is not none else '—' }}</td></tr>
+          <tr><td>{{ name }}</td><td class="num">{{ '%.2f'|format(outcome.current[key]) }}</td><td class="num">{{ '%.2f'|format(outcome.new[key]) }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
-      <figure class="chart">{{ outcome.roc|safe }}<figcaption>The model whose curve sits higher and further left separates deaths from survivors better.</figcaption></figure>
+      <figure class="chart"><img src="{{ outcome.roc }}" alt="ROC curves of the current and new model on the same held-out patients"><figcaption>The model whose curve sits higher and further left separates deaths from survivors better.</figcaption></figure>
     {% endif %}
 
     <form method="post" enctype="multipart/form-data">
