@@ -1,117 +1,59 @@
 // Live risk from the JSON API as the form is filled in; the form still works without JavaScript.
-(function () {
-  "use strict";
+const form = document.getElementById("assess-form");
+const panel = document.getElementById("risk-live");
+const empty = panel.querySelector(".risk-live__empty");
+const result = panel.querySelector(".risk-live__result");
+const count = document.getElementById("risk-live-count");
+const names = new Set([...form.querySelectorAll("input[name]")].map((input) => input.name));
 
-  var form = document.getElementById("assess-form");
-  var panel = document.getElementById("risk-live");
-  if (!form || !panel || !window.fetch) return;
+let timer;
+let controller;
 
-  var empty = panel.querySelector(".risk-live__empty");
-  var result = panel.querySelector(".risk-live__result");
-  var count = document.getElementById("risk-live-count");
-  var value = document.getElementById("risk-live-value");
-  var band = document.getElementById("risk-live-band");
-  var marker = document.getElementById("risk-live-marker");
-  var flag = document.getElementById("risk-live-flag");
+function showEmpty(message) {
+  result.hidden = true;
+  empty.hidden = false;
+  panel.className = "risk-live";
+  count.textContent = message;
+  count.hidden = !message;
+}
 
-  var names = [];
-  form.querySelectorAll("input[name]").forEach(function (input) {
-    if (names.indexOf(input.name) === -1) names.push(input.name);
-  });
+function showResult(r) {
+  const cut = Math.round(r.threshold * 100);
+  document.getElementById("risk-live-value").textContent = `${Math.round(r.percent)}%`;
+  document.getElementById("risk-live-band").textContent = `${r.risk} risk`;
+  document.getElementById("risk-live-marker").style.left = `${r.percent}%`;
+  document.getElementById("risk-live-flag").textContent = r.flagged ? "Flagged:" : "Not flagged:";
+  document.getElementById("risk-live-cut").textContent = `${r.flagged ? "at or above" : "below"} the ${cut}% cut-off.`;
+  panel.className = `risk-live risk-${r.risk}`;
+  empty.hidden = true;
+  result.hidden = false;
+}
 
-  var UNAVAILABLE = "The estimate is not available right now.";
-  var timer = null;
-  var latest = 0;
-
-  function collect() {
-    var data = {};
-    var filled = 0;
-    names.forEach(function (name) {
-      var inputs = form.querySelectorAll('input[name="' + name + '"]');
-      var input = inputs[0];
-      if (input.type === "radio") {
-        var checked = form.querySelector('input[name="' + name + '"]:checked');
-        if (checked) { data[name] = Number(checked.value); filled += 1; }
-      } else if (input.value.trim() !== "" && input.checkValidity()) {
-        data[name] = Number(input.value);
-        filled += 1;
-      }
-    });
-    return { data: data, filled: filled };
+async function update() {
+  // Radios always have a value; a number input matches :valid once it holds a number within its range.
+  const filled = new Set([...form.querySelectorAll("input:valid")].map((input) => input.name)).size;
+  if (filled < names.size) {
+    showEmpty(filled ? `${filled} of ${names.size} values entered` : "");
+    return;
   }
-
-  function showEmpty(message) {
-    result.hidden = true;
-    empty.hidden = false;
-    panel.className = "risk-live";
-    if (message) {
-      count.textContent = message;
-      count.hidden = false;
-    } else {
-      count.hidden = true;
-    }
-  }
-
-  function showResult(r) {
-    var pct = Math.round(r.percent);
-    var cut = Math.round(r.threshold * 100);
-    value.textContent = pct + "%";
-    band.textContent = r.risk + " risk";
-    marker.style.left = Math.min(100, Math.max(0, r.percent)) + "%";
-    flag.innerHTML = r.flagged
-      ? "<strong>Flagged:</strong> at or above the " + cut + "% cut-off."
-      : "<strong>Not flagged:</strong> below the " + cut + "% cut-off.";
-    panel.className = "risk-live risk-" + r.risk;
-    empty.hidden = true;
-    result.hidden = false;
-  }
-
-  function errorMessage(body) {
-    var fields = body && body.fields ? Object.keys(body.fields).length : 0;
-    if (!fields) return UNAVAILABLE;
-    var noun = fields > 1 ? "values" : "value";
-    return "Check " + fields + " " + noun + " that are out of range.";
-  }
-
-  // Keep the HTTP status next to the parsed body: a 422 still carries the field errors.
-  function readReply(response) {
-    return response.json().then(function (body) {
-      return { ok: response.ok, body: body };
-    });
-  }
-
-  function update() {
-    var state = collect();
-    if (state.filled < names.length) {
-      showEmpty(state.filled ? state.filled + " of " + names.length + " values entered" : "");
-      return;
-    }
-    var request = ++latest;
-    fetch(form.dataset.api, {
+  controller?.abort();
+  controller = new AbortController();
+  try {
+    const response = await fetch(form.dataset.api, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(state.data)
-    })
-      .then(readReply)
-      .then(function (reply) {
-        if (request !== latest) return; // a newer request is on its way
-        if (reply.ok) {
-          showResult(reply.body);
-        } else {
-          showEmpty(errorMessage(reply.body));
-        }
-      })
-      .catch(function () {
-        if (request === latest) showEmpty(UNAVAILABLE);
-      });
+      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(response.statusText);
+    showResult(await response.json());
+  } catch (error) {
+    if (error.name !== "AbortError") showEmpty("The estimate is not available right now.");
   }
+}
 
-  function schedule() {
-    clearTimeout(timer);
-    timer = setTimeout(update, 250);
-  }
-
-  form.addEventListener("input", schedule);
-  form.addEventListener("change", schedule);
-  update();
-})();
+form.addEventListener("input", () => {
+  clearTimeout(timer);
+  timer = setTimeout(update, 250);
+});
+update();

@@ -1,0 +1,9 @@
+{% macro scale(result=none) %}
+{% set low, high = risk_cuts %}
+<div class="scale" style="--cut-low: {{ low }}%; --cut-high: {{ high }}%"
+     {% if result %}role="img" aria-label="Risk scale: {{ result.risk }}, {{ '%.0f'|format(result.percent) }} percent"{% else %}aria-hidden="true"{% endif %}>
+  <div class="scale__bands"><span></span><span></span><span></span></div>
+  <div class="scale__marker"{% if result %} style="left: {{ result.percent }}%"{% else %} id="risk-live-marker"{% endif %}></div>
+  <div class="scale__labels"><span>Low, under {{ low }}%</span><span>Moderate, {{ low }}–{{ high }}%</span><span>High, over {{ high }}%</span></div>
+</div>
+{% endmacro %}

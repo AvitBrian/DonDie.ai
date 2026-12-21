@@ -1,1 +1,331 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 358" width="600" height="358" role="img" aria-label="5-fold cross-validation" style="max-width:100%;height:auto;font-family:Mona Sans, -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif;font-size:12px"><title>5-fold cross-validation</title><rect width="600" height="358" fill="#ffffff"/><line x1="120.0" y1="36" x2="120.0" y2="334" stroke="#d1d9e0" stroke-width="1"/><text x="120.0" y="350" fill="#59636e" text-anchor="middle">0.00</text><line x1="226.0" y1="36" x2="226.0" y2="334" stroke="#d1d9e0" stroke-width="1"/><text x="226.0" y="350" fill="#59636e" text-anchor="middle">0.25</text><line x1="332.0" y1="36" x2="332.0" y2="334" stroke="#d1d9e0" stroke-width="1"/><text x="332.0" y="350" fill="#59636e" text-anchor="middle">0.50</text><line x1="438.0" y1="36" x2="438.0" y2="334" stroke="#d1d9e0" stroke-width="1"/><text x="438.0" y="350" fill="#59636e" text-anchor="middle">0.75</text><line x1="544.0" y1="36" x2="544.0" y2="334" stroke="#d1d9e0" stroke-width="1"/><text x="544.0" y="350" fill="#59636e" text-anchor="middle">1.00</text><text x="110" y="65.0" fill="#1f2328" text-anchor="end">ROC-AUC</text><path d="M120,40.0 H439.3 Q443.3,40.0 443.3,44.0 V48.0 Q443.3,52.0 439.3,52.0 H120 Z" fill="#257de0"><title>Neural network, ROC-AUC: 0.76 ± 0.06</title></path><line x1="418.2" y1="46.0" x2="468.5" y2="46.0" stroke="#1f2328" stroke-width="1.5"/><text x="474.5" y="50.0" fill="#1f2328" font-size="11">0.76</text><path d="M120,54.0 H443.4 Q447.4,54.0 447.4,58.0 V62.0 Q447.4,66.0 443.4,66.0 H120 Z" fill="#f47230"><title>Logistic regression, ROC-AUC: 0.77 ± 0.06</title></path><line x1="421.8" y1="60.0" x2="473.0" y2="60.0" stroke="#1f2328" stroke-width="1.5"/><text x="479.0" y="64.0" fill="#1f2328" font-size="11">0.77</text><path d="M120,68.0 H452.1 Q456.1,68.0 456.1,72.0 V76.0 Q456.1,80.0 452.1,80.0 H120 Z" fill="#00b894"><title>Random forest, ROC-AUC: 0.79 ± 0.07</title></path><line x1="426.8" y1="74.0" x2="485.4" y2="74.0" stroke="#1f2328" stroke-width="1.5"/><text x="491.4" y="78.0" fill="#1f2328" font-size="11">0.79</text><text x="110" y="123.0" fill="#1f2328" text-anchor="end">Deaths caught</text><path d="M120,98.0 H444.0 Q448.0,98.0 448.0,102.0 V106.0 Q448.0,110.0 444.0,110.0 H120 Z" fill="#257de0"><title>Neural network, Deaths caught: 0.77 ± 0.17</title></path><line x1="376.2" y1="104.0" x2="519.9" y2="104.0" stroke="#1f2328" stroke-width="1.5"/><text x="525.9" y="108.0" fill="#1f2328" font-size="11">0.77</text><path d="M120,112.0 H452.3 Q456.3,112.0 456.3,116.0 V120.0 Q456.3,124.0 452.3,124.0 H120 Z" fill="#f47230"><title>Logistic regression, Deaths caught: 0.79 ± 0.16</title></path><line x1="387.2" y1="118.0" x2="525.5" y2="118.0" stroke="#1f2328" stroke-width="1.5"/><text x="531.5" y="122.0" fill="#1f2328" font-size="11">0.79</text><path d="M120,126.0 H448.1 Q452.1,126.0 452.1,130.0 V134.0 Q452.1,138.0 448.1,138.0 H120 Z" fill="#00b894"><title>Random forest, Deaths caught: 0.78 ± 0.15</title></path><line x1="389.0" y1="132.0" x2="515.1" y2="132.0" stroke="#1f2328" stroke-width="1.5"/><text x="521.1" y="136.0" fill="#1f2328" font-size="11">0.78</text><text x="110" y="181.0" fill="#1f2328" text-anchor="end">Survivors right</text><path d="M120,156.0 H476.8 Q480.8,156.0 480.8,160.0 V164.0 Q480.8,168.0 476.8,168.0 H120 Z" fill="#257de0"><title>Neural network, Survivors right: 0.85 ± 0.08</title></path><line x1="445.9" y1="162.0" x2="515.6" y2="162.0" stroke="#1f2328" stroke-width="1.5"/><text x="521.6" y="166.0" fill="#1f2328" font-size="11">0.85</text><path d="M120,170.0 H484.3 Q488.3,170.0 488.3,174.0 V178.0 Q488.3,182.0 484.3,182.0 H120 Z" fill="#f47230"><title>Logistic regression, Survivors right: 0.87 ± 0.09</title></path><line x1="450.2" y1="176.0" x2="526.4" y2="176.0" stroke="#1f2328" stroke-width="1.5"/><text x="532.4" y="180.0" fill="#1f2328" font-size="11">0.87</text><path d="M120,184.0 H485.4 Q489.4,184.0 489.4,188.0 V192.0 Q489.4,196.0 485.4,196.0 H120 Z" fill="#00b894"><title>Random forest, Survivors right: 0.87 ± 0.07</title></path><line x1="459.2" y1="190.0" x2="519.6" y2="190.0" stroke="#1f2328" stroke-width="1.5"/><text x="525.6" y="194.0" fill="#1f2328" font-size="11">0.87</text><text x="110" y="239.0" fill="#1f2328" text-anchor="end">Precision</text><path d="M120,214.0 H315.4 Q319.4,214.0 319.4,218.0 V222.0 Q319.4,226.0 315.4,226.0 H120 Z" fill="#257de0"><title>Neural network, Precision: 0.47 ± 0.07</title></path><line x1="291.6" y1="220.0" x2="347.3" y2="220.0" stroke="#1f2328" stroke-width="1.5"/><text x="353.3" y="224.0" fill="#1f2328" font-size="11">0.47</text><path d="M120,228.0 H302.3 Q306.3,228.0 306.3,232.0 V236.0 Q306.3,240.0 302.3,240.0 H120 Z" fill="#f47230"><title>Logistic regression, Precision: 0.44 ± 0.02</title></path><line x1="296.1" y1="234.0" x2="316.6" y2="234.0" stroke="#1f2328" stroke-width="1.5"/><text x="322.6" y="238.0" fill="#1f2328" font-size="11">0.44</text><path d="M120,242.0 H326.6 Q330.6,242.0 330.6,246.0 V250.0 Q330.6,254.0 326.6,254.0 H120 Z" fill="#00b894"><title>Random forest, Precision: 0.50 ± 0.04</title></path><line x1="314.1" y1="248.0" x2="347.2" y2="248.0" stroke="#1f2328" stroke-width="1.5"/><text x="353.2" y="252.0" fill="#1f2328" font-size="11">0.50</text><text x="110" y="297.0" fill="#1f2328" text-anchor="end">Accuracy</text><path d="M120,272.0 H382.7 Q386.7,272.0 386.7,276.0 V280.0 Q386.7,284.0 382.7,284.0 H120 Z" fill="#257de0"><title>Neural network, Accuracy: 0.63 ± 0.10</title></path><line x1="344.1" y1="278.0" x2="429.2" y2="278.0" stroke="#1f2328" stroke-width="1.5"/><text x="435.2" y="282.0" fill="#1f2328" font-size="11">0.63</text><path d="M120,286.0 H371.2 Q375.2,286.0 375.2,290.0 V294.0 Q375.2,298.0 371.2,298.0 H120 Z" fill="#f47230"><title>Logistic regression, Accuracy: 0.60 ± 0.04</title></path><line x1="356.3" y1="292.0" x2="394.1" y2="292.0" stroke="#1f2328" stroke-width="1.5"/><text x="400.1" y="296.0" fill="#1f2328" font-size="11">0.60</text><path d="M120,300.0 H399.6 Q403.6,300.0 403.6,304.0 V308.0 Q403.6,312.0 399.6,312.0 H120 Z" fill="#00b894"><title>Random forest, Accuracy: 0.67 ± 0.04</title></path><line x1="386.7" y1="306.0" x2="420.4" y2="306.0" stroke="#1f2328" stroke-width="1.5"/><text x="426.4" y="310.0" fill="#1f2328" font-size="11">0.67</text><rect x="120.0" y="11.0" width="10" height="10" rx="2" fill="#257de0"/><text x="135.0" y="20.0" fill="#1f2328">Neural network</text><rect x="257.0" y="11.0" width="10" height="10" rx="2" fill="#f47230"/><text x="272.0" y="20.0" fill="#1f2328">Logistic regression</text><rect x="429.0" y="11.0" width="10" height="10" rx="2" fill="#00b894"/><text x="444.0" y="20.0" fill="#1f2328">Random forest</text></svg>
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="429.528906pt" height="268.849416pt" viewBox="0 0 429.528906 268.849416" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 268.849416 
+L 429.528906 268.849416 
+L 429.528906 0 
+L 0 0 
+z
+" style="fill: #1f2d28"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 80.3725 220.990313 
+L 415.1725 220.990313 
+L 415.1725 21.406313 
+L 80.3725 21.406313 
+z
+" style="fill: #1f2d28"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 80.3725 30.478313 
+L 338.90506 30.478313 
+L 338.90506 45.598313 
+L 80.3725 45.598313 
+z
+" clip-path="url(#pbc66a20276)" style="fill: #6aa6f0"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 80.3725 68.278313 
+L 345.93586 68.278313 
+L 345.93586 83.398313 
+L 80.3725 83.398313 
+z
+" clip-path="url(#pbc66a20276)" style="fill: #6aa6f0"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 80.3725 106.078313 
+L 372.11722 106.078313 
+L 372.11722 121.198313 
+L 80.3725 121.198313 
+z
+" clip-path="url(#pbc66a20276)" style="fill: #6aa6f0"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 80.3725 143.878312 
+L 230.79814 143.878312 
+L 230.79814 158.998312 
+L 80.3725 158.998312 
+z
+" clip-path="url(#pbc66a20276)" style="fill: #6aa6f0"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 80.3725 181.678313 
+L 286.34146 181.678313 
+L 286.34146 196.798313 
+L 80.3725 196.798313 
+z
+" clip-path="url(#pbc66a20276)" style="fill: #6aa6f0"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 80.3725 45.598313 
+L 345.76846 45.598313 
+L 345.76846 60.718313 
+L 80.3725 60.718313 
+z
+" clip-path="url(#pbc66a20276)" style="fill: #f4924c"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 80.3725 83.398313 
+L 342.58786 83.398313 
+L 342.58786 98.518313 
+L 80.3725 98.518313 
+z
+" clip-path="url(#pbc66a20276)" style="fill: #f4924c"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 80.3725 121.198312 
+L 372.35158 121.198312 
+L 372.35158 136.318312 
+L 80.3725 136.318312 
+z
+" clip-path="url(#pbc66a20276)" style="fill: #f4924c"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 80.3725 158.998312 
+L 248.4421 158.998312 
+L 248.4421 174.118313 
+L 80.3725 174.118313 
+z
+" clip-path="url(#pbc66a20276)" style="fill: #f4924c"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 80.3725 196.798313 
+L 305.39158 196.798313 
+L 305.39158 211.918313 
+L 80.3725 211.918313 
+z
+" clip-path="url(#pbc66a20276)" style="fill: #f4924c"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="me434141d66" d="M 0 0 
+L 0 3.5 
+" style="stroke: #ffffff; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#me434141d66" x="80.3725" y="220.990313" style="fill: #ffffff; stroke: #ffffff; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="80.3725" y="234.828203" transform="rotate(-0 80.3725 234.828203)">0.0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#me434141d66" x="147.3325" y="220.990313" style="fill: #ffffff; stroke: #ffffff; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="147.3325" y="234.828203" transform="rotate(-0 147.3325 234.828203)">0.2</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#me434141d66" x="214.2925" y="220.990313" style="fill: #ffffff; stroke: #ffffff; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="214.2925" y="234.828203" transform="rotate(-0 214.2925 234.828203)">0.4</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#me434141d66" x="281.2525" y="220.990313" style="fill: #ffffff; stroke: #ffffff; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="281.2525" y="234.828203" transform="rotate(-0 281.2525 234.828203)">0.6</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#me434141d66" x="348.2125" y="220.990313" style="fill: #ffffff; stroke: #ffffff; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="348.2125" y="234.828203" transform="rotate(-0 348.2125 234.828203)">0.8</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#me434141d66" x="415.1725" y="220.990313" style="fill: #ffffff; stroke: #ffffff; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="415.1725" y="234.828203" transform="rotate(-0 415.1725 234.828203)">1.0</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7">
+      <defs>
+       <path id="md38d3b4ce9" d="M 0 0 
+L -3.5 0 
+" style="stroke: #ffffff; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#md38d3b4ce9" x="80.3725" y="45.598313" style="fill: #ffffff; stroke: #ffffff; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #ffffff" x="73.3725" y="49.017258" transform="rotate(-0 73.3725 49.017258)">ROC-AUC</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#md38d3b4ce9" x="80.3725" y="83.398313" style="fill: #ffffff; stroke: #ffffff; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #ffffff" x="73.3725" y="86.817609" transform="rotate(-0 73.3725 86.817609)">Deaths caught</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#md38d3b4ce9" x="80.3725" y="121.198313" style="fill: #ffffff; stroke: #ffffff; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #ffffff" x="73.3725" y="124.617609" transform="rotate(-0 73.3725 124.617609)">Survivors right</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#md38d3b4ce9" x="80.3725" y="158.998312" style="fill: #ffffff; stroke: #ffffff; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #ffffff" x="73.3725" y="162.417609" transform="rotate(-0 73.3725 162.417609)">Precision</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#md38d3b4ce9" x="80.3725" y="196.798313" style="fill: #ffffff; stroke: #ffffff; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #ffffff" x="73.3725" y="200.217258" transform="rotate(-0 73.3725 200.217258)">Accuracy</text>
+     </g>
+    </g>
+   </g>
+   <g id="LineCollection_1">
+    <path d="M 318.71662 38.038313 
+L 359.0935 38.038313 
+" clip-path="url(#pbc66a20276)" style="fill: none; stroke: #a3b2a9; stroke-width: 1.5"/>
+    <path d="M 291.32998 75.838313 
+L 400.54174 75.838313 
+" clip-path="url(#pbc66a20276)" style="fill: none; stroke: #a3b2a9; stroke-width: 1.5"/>
+    <path d="M 341.95174 113.638313 
+L 402.2827 113.638313 
+" clip-path="url(#pbc66a20276)" style="fill: none; stroke: #a3b2a9; stroke-width: 1.5"/>
+    <path d="M 221.9929 151.438312 
+L 239.60338 151.438312 
+" clip-path="url(#pbc66a20276)" style="fill: none; stroke: #a3b2a9; stroke-width: 1.5"/>
+    <path d="M 271.61026 189.238313 
+L 301.07266 189.238313 
+" clip-path="url(#pbc66a20276)" style="fill: none; stroke: #a3b2a9; stroke-width: 1.5"/>
+   </g>
+   <g id="LineCollection_2">
+    <path d="M 322.6003 53.158313 
+L 368.93662 53.158313 
+" clip-path="url(#pbc66a20276)" style="fill: none; stroke: #a3b2a9; stroke-width: 1.5"/>
+    <path d="M 292.8031 90.958313 
+L 392.37262 90.958313 
+" clip-path="url(#pbc66a20276)" style="fill: none; stroke: #a3b2a9; stroke-width: 1.5"/>
+    <path d="M 348.7147 128.758312 
+L 395.98846 128.758312 
+" clip-path="url(#pbc66a20276)" style="fill: none; stroke: #a3b2a9; stroke-width: 1.5"/>
+    <path d="M 232.97434 166.558312 
+L 263.90986 166.558312 
+" clip-path="url(#pbc66a20276)" style="fill: none; stroke: #a3b2a9; stroke-width: 1.5"/>
+    <path d="M 290.6269 204.358313 
+L 320.15626 204.358313 
+" clip-path="url(#pbc66a20276)" style="fill: none; stroke: #a3b2a9; stroke-width: 1.5"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 80.3725 220.990313 
+L 80.3725 21.406313 
+" style="fill: none; stroke: #a3b2a9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 415.1725 220.990313 
+L 415.1725 21.406313 
+" style="fill: none; stroke: #a3b2a9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 80.3725 220.990313 
+L 415.1725 220.990313 
+" style="fill: none; stroke: #a3b2a9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 80.3725 21.406313 
+L 415.1725 21.406313 
+" style="fill: none; stroke: #a3b2a9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 10.8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="247.7725" y="15.406313" transform="rotate(-0 247.7725 15.406313)">5-fold cross-validation</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_17">
+     <path d="M 138.553984 255.887306 
+L 156.553984 255.887306 
+L 156.553984 249.587306 
+L 138.553984 249.587306 
+z
+" style="fill: #6aa6f0"/>
+    </g>
+    <g id="text_13">
+     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #ffffff" x="163.753984" y="255.887306" transform="rotate(-0 163.753984 255.887306)">Logistic regression</text>
+    </g>
+    <g id="patch_18">
+     <path d="M 265.738047 255.887306 
+L 283.738047 255.887306 
+L 283.738047 249.587306 
+L 265.738047 249.587306 
+z
+" style="fill: #f4924c"/>
+    </g>
+    <g id="text_14">
+     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #ffffff" x="290.938047" y="255.887306" transform="rotate(-0 290.938047 255.887306)">Random forest</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pbc66a20276">
+   <rect x="80.3725" y="21.406313" width="334.8" height="199.584"/>
+  </clipPath>
+ </defs>
+</svg>

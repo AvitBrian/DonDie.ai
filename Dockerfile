@@ -12,7 +12,6 @@ COPY dondie ./dondie
 COPY artifacts ./artifacts
 COPY wsgi.py .
 
-# Run as an unprivileged user
 RUN useradd --create-home --uid 10001 dondie && chown -R dondie:dondie /app
 USER dondie
 

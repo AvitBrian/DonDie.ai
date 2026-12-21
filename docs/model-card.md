@@ -15,30 +15,29 @@ Estimate the probability that a patient with heart failure dies during follow-up
 
 | Kind | Details |
 |---|---|
-| Neural network | Dense 64 → 32 → 1, ReLU, dropout 0.5, L2 0.01, Adam; SMOTE on the training rows; early stopping on validation loss |
 | Logistic regression | Balanced class weights |
 | Random forest | 400 trees, minimum 5 samples per leaf, balanced class weights |
 
-All use mean imputation and standard scaling fitted on the training rows. The model with the best mean cross-validated ROC-AUC is used: currently the **random forest**.
+Both use standard scaling fitted on the training rows. The model with the best mean cross-validated ROC-AUC is used: currently the **random forest**.
 
 ## Decision cut-off
 
-Chosen on the validation split as the highest cut-off that catches at least 85% of deaths. Current value: **37%**. Missing a death is treated as worse than a false alarm. The Low / Moderate / High bands on the result page (33% and 67%) are reading aids, separate from this cut-off.
+Chosen on the validation split as the highest cut-off that catches at least 85% of deaths. Current value: **38%**. Missing a death is treated as worse than a false alarm. The Low / Moderate / High bands on the result page (33% and 67%) are reading aids, separate from this cut-off.
 
 ## Performance
 
 5-fold stratified cross-validation, cut-off chosen inside each fold (mean ± standard deviation):
 
-| Metric | Neural network | Logistic regression | Random forest |
-|---|---|---|---|
-| ROC-AUC | 0.76 ± 0.06 | 0.77 ± 0.06 | 0.79 ± 0.07 |
-| Deaths caught (recall) | 0.77 ± 0.17 | 0.79 ± 0.16 | 0.78 ± 0.15 |
-| Predicted survivors who survived (NPV) | 0.85 ± 0.08 | 0.87 ± 0.09 | 0.87 ± 0.07 |
-| Flagged who died (precision) | 0.47 ± 0.07 | 0.44 ± 0.02 | 0.50 ± 0.04 |
-| Accuracy | 0.63 ± 0.10 | 0.60 ± 0.04 | 0.67 ± 0.04 |
-| Share flagged | 0.55 ± 0.17 | 0.59 ± 0.14 | 0.51 ± 0.12 |
+| Metric | Logistic regression | Random forest |
+|---|---|---|
+| ROC-AUC | 0.77 ± 0.06 | 0.79 ± 0.07 |
+| Deaths caught (recall) | 0.79 ± 0.16 | 0.78 ± 0.15 |
+| Predicted survivors who survived (NPV) | 0.87 ± 0.09 | 0.87 ± 0.07 |
+| Flagged who died (precision) | 0.45 ± 0.03 | 0.50 ± 0.05 |
+| Accuracy | 0.62 ± 0.04 | 0.67 ± 0.04 |
+| Share flagged | 0.57 ± 0.14 | 0.51 ± 0.12 |
 
-Held-out test set of the model in use (60 patients, split 60/20/20 with seed 42): ROC-AUC 0.76, deaths caught 84%, predicted survivors who survived 89%, flagged who died 48%, share flagged 55%.
+Held-out test set of the model in use (60 patients, split 60/20/20 with seed 42): ROC-AUC 0.76, deaths caught 79%, predicted survivors who survived 86%, flagged who died 47%, share flagged 53%.
 
 ![ROC curves on held-out patients](figures/roc_curve.svg)
 
@@ -50,7 +49,7 @@ Held-out test set of the model in use (60 patients, split 60/20/20 with seed 42)
 - Probabilities are not calibrated.
 - A single 60-patient test split varies a lot with the random seed; prefer the cross-validated figures.
 - No per-patient explanation. The result page compares values with typical adult ranges, which is not the model's reasoning.
-- The three models score within a few points of each other, which suggests the data, not the model choice, is the limit.
+- The two models score within a few points of each other, which suggests the data, not the model choice, is the limit.
 
 ## Retraining safeguards
 

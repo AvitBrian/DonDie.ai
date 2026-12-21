@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Estimated risk{% endblock %}
 {% block content %}
-{% set cv = model_metrics.get('cross_validation', {}).get('models', {}).get(model_metrics.get('model', {}).get('kind')) if model_metrics else None %}
+{% from "_scale.html" import scale with context %}
+{% set cv = model_metrics.get('cross_validation') %}
 <div class="page page--narrow risk-{{ result.risk }}">
   <div class="page__head">
     <h1>Estimated risk</h1>
@@ -12,13 +13,9 @@
     <span class="readout__value">{{ '%.0f'|format(result.percent) }}%</span>
     <span class="readout__band">{{ result.risk }} risk</span>
   </div>
-  <div class="scale" role="img" aria-label="Risk scale: {{ result.risk }}, {{ '%.0f'|format(result.percent) }} percent">
-    <div class="scale__bands"><span></span><span></span><span></span></div>
-    <div class="scale__marker" style="left: {{ [[result.percent, 0]|max, 100]|min }}%"></div>
-    <div class="scale__labels"><span>Low, under 33%</span><span>Moderate, 33–67%</span><span>High, over 67%</span></div>
-  </div>
-  <p class="decision">{% if result.flagged %}<strong>Flagged:</strong> at or above DonDie's {{ '%.0f'|format(result.threshold * 100) }}% cut-off, the level it uses to flag patients likely to die.{% else %}<strong>Not flagged:</strong> below DonDie's {{ '%.0f'|format(result.threshold * 100) }}% cut-off. {% set t = model_metrics.get('test', {}) %}{% if t.get('npv') %}In testing, {{ '%.0f'|format(t.npv * 100) }}% of patients below the cut-off survived.{% endif %}{% endif %}</p>
-  <p class="muted small">Treat this as a rough guide{% if cv %}: in cross-validation the model ranked a patient who died above one who survived {{ '%.0f'|format(cv.roc_auc.mean * 100) }}% of the time{% endif %}. Not for clinical decisions.</p>
+  {{ scale(result) }}
+  <p class="decision">{% if result.flagged %}<strong>Flagged:</strong> at or above DonDie's {{ '%.0f'|format(result.threshold * 100) }}% cut-off, the level it uses to flag patients likely to die.{% else %}<strong>Not flagged:</strong> below DonDie's {{ '%.0f'|format(result.threshold * 100) }}% cut-off. In testing, {{ '%.0f'|format(model_metrics.test.npv * 100) }}% of patients below the cut-off survived.{% endif %}</p>
+  <p class="muted small">Treat this as a rough guide{% if cv %}: in cross-validation the model ranked a patient who died above one who survived {{ '%.0f'|format(cv.models[model_metrics.model.kind].roc_auc.mean * 100) }}% of the time{% endif %}. Not for clinical decisions.</p>
 
   <h2>Values entered</h2>
   <table>
