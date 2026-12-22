@@ -9,7 +9,7 @@ Estimate the probability that a patient with heart failure dies during follow-up
 - Heart Failure Clinical Records (UCI), 299 patients, Faisalabad Institute of Cardiology, Pakistan, 2015.
 - Outcome: `DEATH_EVENT` (96 deaths, 32%).
 - Inputs: `ejection_fraction`, `serum_creatinine`, `creatinine_phosphokinase`, `platelets`, `age`, `diabetes`, `high_blood_pressure`.
-- Excluded: `time` (follow-up period; leaks the outcome and is unknown at assessment), `sex`, `smoking`, `anaemia`. Adding `serum_sodium` was tested with repeated 5-fold cross-validation and did not improve ROC-AUC (logistic regression 0.772 → 0.773; random forest 0.794 → 0.789), so it is left out.
+- Excluded: `time` (follow-up period; leaks the outcome and is unknown at assessment), `sex`, `smoking`, `anaemia`. Adding `serum_sodium` was tested with 5-fold cross-validation repeated 10 times (seed 42) and did not improve ROC-AUC (logistic regression 0.772 → 0.770; random forest 0.796 → 0.793), so it is left out.
 
 ## Models compared
 

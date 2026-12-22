@@ -46,19 +46,21 @@ def data_uri(fig: Figure) -> str:
     return "data:image/svg+xml;base64," + base64.b64encode(buffer.getvalue()).decode()
 
 
-def roc_chart(series: list[Series], title: str = "ROC curve") -> Figure:
+def roc_chart(series: list[Series], title: str | None = None) -> Figure:
     fig = Figure(figsize=(4.4, 4))
     ax = fig.subplots()
     for s in series:
         curve = RocCurveDisplay.from_predictions(s.y_true, s.proba, name=s.label, ax=ax)
         ax.plot(1 - s.metrics["specificity"], s.metrics["recall"], "o", color=curve.line_.get_color())
     ax.plot([0, 1], [0, 1], "--", color=MUTED, linewidth=1)
+    for axis in (ax.xaxis, ax.yaxis):
+        axis.set_major_formatter(PercentFormatter(1))
     ax.set(title=title, xlabel="False positive rate (survivors flagged)", ylabel="True positive rate (deaths caught)")
     return fig
 
 
 def distribution_chart(y_true: np.ndarray, proba: np.ndarray, threshold: float,
-                       title: str = "Predicted risk by outcome") -> Figure:
+                       title: str | None = None) -> Figure:
     fig = Figure(figsize=(4.4, 4))
     ax = fig.subplots()
     ax.hist([proba[y_true == 0], proba[y_true == 1]], bins=10, range=(0, 1), label=["Survived", "Died"])
